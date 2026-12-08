@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>速度與單位換算</title>
+<meta name="claude:search" content="六年級數學速度單元的互動教學頁：用道路圖理解「速度＝距離÷時間」，並有求速度、距離、時間與比快慢的隨機測驗。第二部分以時速、分速、秒速 × km、m、cm 的九宮格表做單位換算，標出題目格與答案格，並以箭頭畫出先左右（×1000、×100）再上下（×60）的換算路徑。可產生練習卷。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for 6th graders: clear, friendly, never noisy
+   IDEA a green highway sign and a road: speed is "how far in each hour"
+   PICTURE part 1: a road split into equal hourly stretches; part 2: the 3×3 unit table with coloured start/answer cells and arrows
+   COLOUR white ground, highway green band, road asphalt + yellow line; blue = 題目, orange = 答案, green = 左右, magenta = 上下
+   TYPE Noto Sans TC 900 for titles, Barlow Semi Condensed for big numbers
+   LAYOUT laptop: picture with controls beside; phone: title, picture, controls stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1512);--ink:light-dark(#14201a,#e8f0eb);--mute:light-dark(#55665c,#9fb3a7);--soft:light-dark(#eef5f1,#15221b);--card:light-dark(#ffffff,#18261f);--line:light-dark(#cbd9d0,#2f4238);--sign:#00704a;--asph:light-dark(#3b4148,#2a2f35);--yel:#ffc928;--q:light-dark(#1f5fd6,#5f93ff);--a:light-dark(#e2580b,#ff8b4a);--h:light-dark(#08875a,#3dd193);--v:light-dark(#b81f93,#f070cf);--ok:light-dark(#0a7d4f,#4fd69a);--bad:light-dark(#c4302b,#ff7b74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sign);color:#fff;padding-block:22px 0}
+header h1{margin:0;font-weight:900;font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.01em}
+header p{margin:6px 0 16px;opacity:.9}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px 10px 0 0;font-weight:700;background:rgba(255,255,255,.14);min-height:44px}
+.tabs a[aria-current=true]{background:var(--bg);color:var(--ink)}
+h2{font-size:clamp(24px,3.2vw,32px);line-height:1.15;margin:0 0 12px;font-weight:900}
+h3{font-size:19px;margin:0 0 8px}
+.num{font-family:"Barlow Semi Condensed","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.soft{background:var(--soft)}
+.sign{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--sign);color:#fff;border:3px solid #fff;outline:3px solid var(--sign);border-radius:12px;padding:10px 20px;font-weight:900;font-size:clamp(22px,3.6vw,34px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.fig{position:relative;min-height:270px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px;font-family:"Noto Sans TC",sans-serif}
+label.rg{display:block;margin:12px 0 2px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--sign);height:32px}
+.big{font-size:clamp(34px,6vw,54px);font-weight:700;line-height:1}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tri{width:100%;max-width:240px;display:block;margin:0 auto}
+.fm{font-size:20px;font-weight:700;margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--sign)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--q);outline-offset:2px}
+button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qtext{font-size:clamp(19px,2.4vw,23px);font-weight:700;margin:4px 0 14px;line-height:1.5}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ans input{font:inherit;font-size:20px;width:9em;min-height:48px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.fb{margin-top:12px;min-height:1.6em;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.sol{color:var(--mute);font-weight:400}
+.score{float:right;color:var(--mute);font-weight:700}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+/* conversion table */
+.cv{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.gw{position:relative;display:grid;grid-template-columns:2.8em repeat(3,minmax(0,1fr));column-gap:clamp(46px,8vw,76px);row-gap:48px;padding:34px 4px 8px}
+.gw>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.rh{display:grid;place-items:center;font-weight:900;font-size:17px}
+.cell{border:2px solid var(--line);border-radius:12px;min-height:84px;display:grid;place-content:center;text-align:center;background:var(--card);padding:6px 2px;font-weight:700;font-size:clamp(14px,1.8vw,18px);transition:background .2s}
+.cell .val{font-size:clamp(16px,2.4vw,24px);line-height:1.1;min-height:1.1em;overflow-wrap:anywhere}
+.cell.q{background:var(--q);border-color:var(--q);color:#fff}
+.cell.a{border:3px solid var(--a);background:color-mix(in srgb,var(--a) 14%,var(--card))}
+.cell.a .val{color:var(--a)}
+.cell.via{border-style:dashed;border-color:var(--mute)}
+.free .cell{cursor:pointer}
+.tag{display:inline-block;padding:1px 10px;border-radius:99px;color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
+.tq{background:var(--q)}.ta{background:var(--a)}.th{background:var(--h)}.tv{background:var(--v)}
+.steps{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.steps li{border-left:6px solid var(--h);padding:6px 12px;background:var(--soft);border-radius:0 10px 10px 0}
+.steps li.v{border-color:var(--v)}
+.steps small{display:block;color:var(--mute)}
+.rule{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:0}
+.sheet ol{padding-left:1.6em;margin:10px 0}
+.sheet li{margin:6px 0}
+.sheet .k{color:var(--a);font-weight:700;display:none}
+.sheet.show .k{display:inline}
+.arw line{stroke-width:3.5}
+.arw.new line{stroke-dasharray:120;stroke-dashoffset:120;animation:dash .5s ease-out forwards}
+@keyframes dash{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.arw.new line{animation:none;stroke-dashoffset:0}}
+[hidden]{display:none!important}
+@media(max-width:860px){.hero,.cv,.grid2{grid-template-columns:minmax(0,1fr)}.row3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.gw{column-gap:28px;row-gap:46px;grid-template-columns:2.2em repeat(3,minmax(0,1fr))}.cell{min-height:72px;font-size:13px}.cell .val{font-size:15px;overflow-wrap:normal}.rh{font-size:14px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <h1>速度與單位換算</h1>
+  <p>六年級數學：先懂「速度＝距離÷時間」，再學時速、分速、秒速的換算。</p>
+  <nav class="tabs"><a href="#concept" id="t1">第一部分　速度的概念與測驗</a><a href="#convert" id="t2">第二部分　速度單位換算</a></nav>
+ </div>
+</header>
+
+<main>
+<section id="p1">
+ <div class="band"><div class="wrap">
+  <div class="hero">
+   <div class="panel">
+    <div class="sign">速度 ＝ 距離 ÷ 時間</div>
+    <p style="margin:12px 0 0">速度（速率）就是<b>「平均每 1 單位時間走多少距離」</b>。把全部的距離平均分給每一小時，每一段的長度就是時速。</p>
+    <div class="fig" id="roadfig"><svg id="road" role="img" aria-label="道路被平均分成每小時一段"></svg></div>
+   </div>
+   <div class="panel soft">
+    <label class="rg" for="dist">距離：<span class="num" id="dl"></span> 公里</label>
+    <input type="range" id="dist" min="10" max="400" step="10" value="180">
+    <label class="rg" for="time">時間：<span class="num" id="tl"></span> 小時</label>
+    <input type="range" id="time" min="1" max="8" step="1" value="3">
+    <p style="margin:18px 0 4px;font-weight:700">時速</p>
+    <div class="big num" id="spd"></div>
+    <p class="sol" id="spdsum" style="margin:8px 0 14px"></p>
+    <button class="pri" id="go">出發，看車子每小時走多遠</button>
+   </div>
+  </div>
+ </div></div>
+
+ <div class="band soft"><div class="wrap">
+  <h2>一個三角形記住三個公式</h2>
+  <div class="row3">
+   <div class="panel">
+    <svg class="tri" viewBox="0 0 240 200" role="img" aria-label="距離在上，速度和時間在下">
+     <polygon points="120,8 232,192 8,192" fill="none" stroke="var(--sign)" stroke-width="5" stroke-linejoin="round"/>
+     <line x1="64" y1="104" x2="176" y2="104" stroke="var(--sign)" stroke-width="4"/>
+     <line x1="120" y1="104" x2="120" y2="192" stroke="var(--sign)" stroke-width="4"/>
+     <text x="120" y="86" text-anchor="middle" font-size="26" font-weight="900" fill="var(--ink)">距離</text>
+     <text x="80" y="162" text-anchor="middle" font-size="22" font-weight="900" fill="var(--ink)">速度</text>
+     <text x="160" y="162" text-anchor="middle" font-size="22" font-weight="900" fill="var(--ink)">時間</text>
+    </svg>
+    <p class="sol" style="text-align:center;margin:8px 0 0">遮住要求的那一個：上下是「÷」，左右並排是「×」。</p>
+   </div>
+   <div class="panel">
+    <p class="fm">速度 ＝ 距離 ÷ 時間</p>
+    <p class="fm">距離 ＝ 速度 × 時間</p>
+    <p class="fm">時間 ＝ 距離 ÷ 速度</p>
+    <p class="sol" style="margin-top:10px">例：3 小時走 180 公里，時速 ＝ 180 ÷ 3 ＝ 60 公里。<br>時速 60 公里走 2 小時，距離 ＝ 60 × 2 ＝ 120 公里。<br>時速 60 公里走 300 公里，時間 ＝ 300 ÷ 60 ＝ 5 小時。</p>
+   </div>
+   <div class="panel">
+    <h3>速度的單位怎麼讀</h3>
+    <p style="margin:0 0 6px"><b>時速</b>：每 1 小時走的距離，如 60 km/hr（公里/小時）</p>
+    <p style="margin:0 0 6px"><b>分速</b>：每 1 分鐘走的距離，如 80 m/min（公尺/分）</p>
+    <p style="margin:0 0 6px"><b>秒速</b>：每 1 秒走的距離，如 5 m/s（公尺/秒）</p>
+    <p class="sol" style="margin:8px 0 0">速度的單位 ＝ 距離單位 ／ 時間單位，斜線讀作「每」。</p>
+   </div>
+  </div>
+ </div></div>
+
+ <div class="band"><div class="wrap grid2">
+  <div class="panel">
+   <span class="score num" id="sc1">0 / 0</span>
+   <h2>隨堂測驗</h2>
+   <div class="chips" id="ty1"></div>
+   <div class="qtext" id="q1"></div>
+   <form class="ans" id="f1"><input id="in1" inputmode="decimal" autocomplete="off" aria-label="答案"><span id="u1" style="font-weight:700"></span><button class="pri" type="submit">檢查</button><button type="button" id="nx1">下一題</button></form>
+   <div class="ans" id="cmp1" hidden><button type="button" data-c="甲">甲比較快</button><button type="button" data-c="乙">乙比較快</button><button type="button" data-c="一樣">一樣快</button><button type="button" id="nx1b">下一題</button></div>
+   <div class="fb" id="fb1"></div>
+  </div>
+  <div class="panel sheet" id="sh1">
+   <h2>練習卷</h2>
+   <div class="chips"><button class="pri" data-act="gen">產生 10 題</button><button data-act="key">顯示答案</button><button data-act="copy">複製文字</button></div>
+   <ol></ol><p class="sol" data-msg></p>
+  </div>
+ </div></div>
+</section>
+
+<section id="p2" hidden>
+ <div class="band"><div class="wrap">
+  <div class="chips" id="mode2"><button class="chip" data-m="quiz" aria-pressed="true">隨機出題</button><button class="chip" data-m="free" aria-pressed="false">自己選格子</button></div>
+  <div class="panel" style="margin-bottom:20px">
+   <span class="score num" id="sc2">0 / 0</span>
+   <div class="chips" id="ty2"></div>
+   <div id="quizbox">
+    <div class="qtext" id="q2"></div>
+    <form class="ans" id="f2"><input id="in2" inputmode="decimal" autocomplete="off" aria-label="換算答案"><span id="u2" style="font-weight:700"></span><button class="pri" type="submit">檢查</button><button type="button" id="nx2">下一題</button></form>
+   </div>
+   <div id="freebox" hidden>
+    <p style="margin:0 0 10px">點一格當<span class="tag tq">題目</span>，再點一格當<span class="tag ta">答案</span>，輸入題目的數值。</p>
+    <div class="ans"><label for="fv" style="font-weight:700">題目數值</label><input id="fv" inputmode="decimal" value="72"><span id="fu" style="font-weight:700"></span></div>
+   </div>
+   <div class="fb" id="fb2"></div>
+  </div>
+  <div class="cv">
+   <div class="panel">
+    <div class="gw" id="gw"><svg id="ov" aria-hidden="true"></svg></div>
+    <p class="sol" style="margin:10px 0 0"><span class="tag tq">藍</span> 題目給的　<span class="tag ta">橘</span> 要求的答案　<span class="tag th">綠箭頭</span> 左右　<span class="tag tv">紫箭頭</span> 上下</p>
+   </div>
+   <div>
+    <div class="chips"><button class="pri" id="st1">顯示下一步路徑</button><button id="stA">顯示全部路徑</button><button id="st0">清除路徑</button></div>
+    <div class="panel soft">
+     <h3>走法：先左右，再上下</h3>
+     <div class="rule">
+      <span class="tag th">左右</span><span>km ⇄ m 是 1000 倍，m ⇄ cm 是 100 倍。<b>往右 ×，往左 ÷</b>（單位變小，數字變大）</span>
+      <span class="tag tv">上下</span><span>hr ⇄ min ⇄ s 每格 60 倍。<b>往下 ÷，往上 ×</b>（時間變短，走的距離變少）</span>
+     </div>
+     <ol class="steps" id="steps"></ol>
+    </div>
+   </div>
+  </div>
+ </div></div>
+ <div class="band soft"><div class="wrap">
+  <div class="panel sheet" id="sh2">
+   <h2>換算練習卷</h2>
+   <div class="chips"><button class="pri" data-act="gen">產生 10 題</button><button data-act="key">顯示答案</button><button data-act="copy">複製文字</button></div>
+   <ol></ol><p class="sol" data-msg></p>
+  </div>
+ </div></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+/* exact fractions with BigInt */
+const gcd=(a,b)=>{if(a<0n)a=-a;while(b){[a,b]=[b,a%b]}return a};
+const F=(n,d=1n)=>{n=BigInt(n);d=BigInt(d);const k=gcd(n,d)||1n;return{n:n/k,d:d/k}};
+const mul=(f,k)=>F(f.n*BigInt(k),f.d);
+const div=(f,k)=>F(f.n,f.d*BigInt(k));
+const eq=(a,b)=>a.n*b.d===b.n*a.d;
+const decs=f=>{let d=f.d,c2=0,c5=0;while(d%2n===0n){d/=2n;c2++}while(d%5n===0n){d/=5n;c5++}return d===1n?Math.max(c2,c5):-1};
+function fmt(f,comma=true){const k=decs(f);if(k<0||k>8)return'≈ '+(Number(f.n)/Number(f.d)).toFixed(3);
+ let s=(f.n*10n**BigInt(k)/f.d).toString(),ip=s,fp='';
+ if(k>0){s=s.padStart(k+1,'0');ip=s.slice(0,-k);fp=s.slice(-k)}
+ if(comma)ip=ip.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+ return fp?ip+'.'+fp:ip}
+function parse(str){const s=String(str).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[,，\s]/g,'').replace('．','.');
+ const m=s.match(/^(\d*)(?:\.(\d+))?$/);if(!m||(!m[1]&&!m[2]))return null;const fp=m[2]||'';return F(BigInt((m[1]||'0')+fp),10n**BigInt(fp.length))}
+const LEN=[{u:'km',z:'公里'},{u:'m',z:'公尺'},{u:'cm',z:'公分'}];
+const TIME=[{u:'hr',z:'小時',sp:'時速'},{u:'min',z:'分鐘',sp:'分速'},{u:'s',z:'秒',sp:'秒速'}];
+
+/* ---------- tabs ---------- */
+function route(){const c=location.hash==='#convert';$('#p1').hidden=c;$('#p2').hidden=!c;$('#t1').setAttribute('aria-current',!c);$('#t2').setAttribute('aria-current',c);if(c)drawArrows();else road()}
+addEventListener('hashchange',route);
+
+/* ---------- part 1: road ---------- */
+const rs=$('#road');let carX=null;
+function road(){const W=rs.clientWidth,H=rs.clientHeight;if(!W)return;
+ const D=+$('#dist').value,T=+$('#time').value,sp=div(F(D),T);
+ $('#dl').textContent=D;$('#tl').textContent=T;$('#spd').textContent=fmt(sp)+' km/hr';
+ $('#spdsum').textContent=`${D} ÷ ${T} ＝ ${fmt(sp)}，每 1 小時走 ${fmt(sp)} 公里`;
+ const x0=30,x1=W-20,y=Math.round(H*.6),seg=(x1-x0)/T,short=seg<64;
+ let h=`<rect x="0" y="${y-26}" width="${W}" height="52" fill="var(--asph)"/><line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--yel)" stroke-width="3" stroke-dasharray="14 10"/>`;
+ h+=`<path d="M${x0} ${y-96}v-8M${x0} ${y-100}H${x1}M${x1} ${y-96}v-8" stroke="var(--ink)" stroke-width="2" fill="none"/><text x="${(x0+x1)/2}" y="${y-108}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">全長 ${D} 公里，共 ${T} 小時</text>`;
+ for(let i=0;i<T;i++){const a=x0+i*seg+4,b=x0+(i+1)*seg-4,m=(a+b)/2;
+  h+=`<path d="M${a} ${y-36}q0 -10 10 -10H${m-6}l6 -8l6 8H${b-10}q10 0 10 10" stroke="var(--sign)" stroke-width="2.5" fill="none"/>`;
+  h+=`<text x="${m}" y="${y-62}" text-anchor="middle" font-size="${short?13:15}" font-weight="700" fill="var(--sign)">${fmt(sp)}${short?'':' km'}</text>`}
+ for(let i=0;i<=T;i++){const x=x0+i*seg;h+=`<line x1="${x}" x2="${x}" y1="${y-30}" y2="${y+30}" stroke="#fff" stroke-width="3"/>`;
+  if(!short||i%2===0||i===T)h+=`<text x="${x}" y="${y+50}" text-anchor="middle" font-size="14" fill="var(--mute)">${i}${short?'':' 小時'}</text>`}
+ const cx=carX??x1;
+ h+=`<g transform="translate(${cx-46},${y+3})"><rect x="0" y="4" width="46" height="14" rx="4" fill="var(--a)"/><path d="M8 4l6 -8h16l6 8z" fill="var(--a)"/><rect x="16" y="-2" width="12" height="5" fill="#cfe8ff"/><circle cx="11" cy="19" r="4.5" fill="#111"/><circle cx="35" cy="19" r="4.5" fill="#111"/></g>`;
+ rs.innerHTML=h}
+const roRoad=new ResizeObserver(road);roRoad.observe(rs);
+$('#dist').oninput=$('#time').oninput=()=>{carX=null;road()};
+$('#go').onclick=()=>{const W=rs.clientWidth,x0=30,x1=W-20;if(matchMedia('(prefers-reduced-motion: reduce)').matches){carX=null;road();return}
+ const t0=performance.now(),T=+$('#time').value,dur=900*T;
+ const step=now=>{const p=Math.min(1,(now-t0)/dur);carX=x0+46+(x1-x0-46)*p;road();if(p<1)requestAnimationFrame(step);else carX=null};requestAnimationFrame(step)};
+
+/* ---------- part 1: quiz ---------- */
+const CTX=[{w:'小明',a:'走路',n:'人',L:0,T:0,s:[3,6]},{w:'小華',a:'騎腳踏車',n:'人',L:0,T:0,s:[10,20]},{w:'高鐵',a:'行駛',n:'列車',L:0,T:0,s:[18,30],k:10},{w:'汽車',a:'行駛',n:'輛車',L:0,T:0,s:[8,22],k:5},{w:'蝸牛',a:'爬行',n:'隻蝸牛',L:2,T:1,s:[3,15]},{w:'阿美',a:'跑步',n:'人',L:1,T:1,s:[12,25],k:10},{w:'獵豹',a:'奔跑',n:'隻獵豹',L:1,T:2,s:[20,30]},{w:'烏龜',a:'爬行',n:'隻烏龜',L:1,T:1,s:[2,8]},{w:'飛機',a:'飛行',n:'架飛機',L:0,T:0,s:[12,18],k:50}];
+const T1={all:'全部',v:'求速度',d:'求距離',t:'求時間',c:'比快慢'};
+function genQ1(type){if(type==='all')type=pick(['v','d','t','c']);const c=pick(CTX),L=LEN[c.L],T=TIME[c.T];
+ const sp=()=>ri(c.s[0],c.s[1])*(c.k||1);
+ const tm=s=>(s%2===0&&Math.random()<.25)?ri(2,7)+.5:ri(2,9);
+ let s=sp(),t=tm(s),d=s*t;
+ if(type==='v')return{q:`${c.w}${c.a} ${t} ${T.z}，共 ${d} ${L.z}。${c.w}的${T.sp}是多少${L.z}？`,ans:s,u:`${L.u}/${T.u}`,sol:`速度 ＝ 距離 ÷ 時間 ＝ ${d} ÷ ${t} ＝ ${s}（${T.sp} ${s} ${L.z}）`};
+ if(type==='d')return{q:`${c.w}以${T.sp} ${s} ${L.z}${c.a} ${t} ${T.z}，共${c.a}多少${L.z}？`,ans:d,u:L.z,sol:`距離 ＝ 速度 × 時間 ＝ ${s} × ${t} ＝ ${d}（${L.z}）`};
+ if(type==='t')return{q:`${c.w}以${T.sp} ${s} ${L.z}${c.a}，${c.a} ${d} ${L.z}需要幾${T.z}？`,ans:t,u:T.z,sol:`時間 ＝ 距離 ÷ 速度 ＝ ${d} ÷ ${s} ＝ ${t}（${T.z}）`};
+ let s2=sp();if(Math.random()<.15)s2=s;let t2=ri(2,9);while(t2===t)t2=ri(2,9);const d2=s2*t2;
+ const win=s>s2?'甲':s<s2?'乙':'一樣';
+ return{q:`甲、乙兩${c.n}${c.a}：甲 ${t} ${T.z}${c.a} ${d} ${L.z}，乙 ${t2} ${T.z}${c.a} ${d2} ${L.z}。誰比較快？`,ans:win,cmp:1,sol:`甲：${d} ÷ ${t} ＝ ${s}，乙：${d2} ÷ ${t2} ＝ ${s2}（${T.sp}，${L.z}）→ ${win==='一樣'?'一樣快':win+'比較快'}`}}
+let ty1='all',Q1,sc1=[0,0],done1=false;
+$('#ty1').innerHTML=Object.entries(T1).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${k==='all'}">${v}</button>`).join('');
+$('#ty1').onclick=e=>{const b=e.target.closest('button');if(!b)return;ty1=b.dataset.t;$('#ty1').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));next1()};
+function next1(){Q1=genQ1(ty1);done1=false;$('#q1').textContent=Q1.q;$('#fb1').textContent='';$('#fb1').className='fb';$('#f1').hidden=!!Q1.cmp;$('#cmp1').hidden=!Q1.cmp;$('#u1').textContent=Q1.u||'';$('#in1').value=''}
+function mark1(ok){if(!done1){sc1[1]++;if(ok)sc1[0]++;done1=true}$('#sc1').textContent=`答對 ${sc1[0]} / ${sc1[1]}`;
+ const fb=$('#fb1');fb.className='fb '+(ok?'ok':'bad');fb.innerHTML='';fb.append(ok?'答對了！':'再想想看。');const s=document.createElement('div');s.className='sol';s.textContent=Q1.sol;fb.append(s)}
+$('#f1').onsubmit=e=>{e.preventDefault();const v=parse($('#in1').value);if(!v){$('#fb1').className='fb bad';$('#fb1').textContent='請輸入數字';return}mark1(eq(v,parse(Q1.ans)))};
+$('#cmp1').onclick=e=>{const b=e.target.closest('[data-c]');if(b)mark1(b.dataset.c===Q1.ans)};
+$('#nx1').onclick=$('#nx1b').onclick=next1;
+
+/* ---------- part 2: conversion ---------- */
+function path(s,t){const st=[];let[r,c]=s;
+ while(c!==t[1]){const nc=c+(t[1]>c?1:-1);st.push({d:'h',a:[r,c],b:[r,nc],op:nc>c?'×':'÷',k:Math.max(c,nc)===1?1000:100});c=nc}
+ while(r!==t[0]){const nr=r+(t[0]>r?1:-1);st.push({d:'v',a:[r,c],b:[nr,c],op:nr>r?'÷':'×',k:60});r=nr}
+ return st}
+const ap=(f,st)=>st.op==='×'?mul(f,st.k):div(f,st.k);
+const runAll=(v,st)=>st.reduce((f,x)=>ap(f,x),v);
+const U=([r,c])=>`${LEN[c].u}/${TIME[r].u}`;
+const T2={all:'混合',h:'只換長度',v:'只换時間',b:'長度和時間都換'};T2.v='只換時間';
+function genConv(kind){if(kind==='all')kind=pick(['h','v','b','b']);let s,t;
+ for(;;){s=[ri(0,2),ri(0,2)];t=[ri(0,2),ri(0,2)];const sr=s[0]===t[0],sc=s[1]===t[1];
+  if(kind==='h'&&sr&&!sc)break;if(kind==='v'&&sc&&!sr)break;if(kind==='b'&&!sr&&!sc)break}
+ const st=path(s,t);let best=null;
+ for(let i=0;i<600;i++){const m=ri(1,99),e=pick([-1,0,0,0,1,1,2]);const v=e>=0?F(m*10**e):F(m,10);const r=runAll(v,st),k=decs(r);
+  if(k<0||k>(i<400?2:3))continue;const x=Number(r.n)/Number(r.d);if(x<.001||x>1e8)continue;best={v,r};if(k===0||Math.random()<.3)break}
+ if(!best){const v=F(36000*ri(1,5));best={v,r:runAll(v,st)}}
+ return{s,t,v:best.v,r:best.r,st}}
+let mode='quiz',ty2='all',P,sc2=[0,0],done2=false,shown=0,gtCells=[];
+const gw=$('#gw'),ov=$('#ov');
+{let h='';for(let r=0;r<3;r++){h+=`<div class="rh">${TIME[r].sp}</div>`;for(let c=0;c<3;c++)h+=`<div class="cell" data-r="${r}" data-c="${c}"><span>${LEN[c].u}/${TIME[r].u}</span><span class="val num"></span></div>`}gw.insertAdjacentHTML('beforeend',h)}
+const cellEl=([r,c])=>gw.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+$('#ty2').innerHTML=Object.entries(T2).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${k==='all'}">${v}</button>`).join('');
+$('#ty2').onclick=e=>{const b=e.target.closest('button');if(!b)return;ty2=b.dataset.t;$('#ty2').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));next2()};
+function qText(p,blank='？'){return`${TIME[p.s[0]].sp} ${fmt(p.v)} ${LEN[p.s[1]].z}（${U(p.s)}） ＝ ${TIME[p.t[0]].sp} ${blank} ${LEN[p.t[1]].z}（${U(p.t)}）`}
+function next2(){P=genConv(ty2);done2=false;shown=0;$('#q2').textContent=qText(P);$('#u2').textContent=U(P.t);$('#in2').value='';$('#fb2').textContent='';$('#fb2').className='fb';paint()}
+function paint(){gw.querySelectorAll('.cell').forEach(el=>{el.className='cell';el.querySelector('.val').textContent=''});
+ if(!P){ov.innerHTML='';$('#steps').innerHTML='';return}
+ if(P.s){const e=cellEl(P.s);e.classList.add('q');e.querySelector('.val').textContent=P.v?fmt(P.v):''}
+ if(!P.t){ov.innerHTML='';$('#steps').innerHTML='<li class="sol">請再點一格當答案。</li>';return}
+ const te=cellEl(P.t);te.classList.add('a');
+ let f=P.v;const vals=[f];P.st.forEach(x=>{f=ap(f,x);vals.push(f)});
+ P.st.slice(0,shown).forEach((x,i)=>{const e=cellEl(x.b);if(i<P.st.length-1)e.classList.add('via');e.querySelector('.val').textContent=fmt(vals[i+1])});
+ if(shown<P.st.length)te.querySelector('.val').textContent='?';
+ $('#steps').innerHTML=P.st.map((x,i)=>{if(i>=shown)return'';const A=U(x.a),B=U(x.b);
+  const why=x.d==='h'?(x.op==='×'?'長度單位變小，數字變大':'長度單位變大，數字變小'):(x.op==='÷'?`時間從 1 ${TIME[x.a[0]].z}變成 1 ${TIME[x.b[0]].z}，走的距離變少`:`時間從 1 ${TIME[x.a[0]].z}變成 1 ${TIME[x.b[0]].z}，走的距離變多`);
+  return`<li class="${x.d}"><b>第 ${i+1} 步　${x.d==='h'?'左右':'上下'}</b>　${A} → ${B}　<b>${x.op}${x.k}</b><br><span class="num">${fmt(vals[i])} ${x.op} ${x.k} ＝ ${fmt(vals[i+1])}</span><small>${why}</small></li>`}).join('')
+  +(P.st.length&&shown>=P.st.length?`<li class="sol" style="border-color:var(--a)">${qText(P,fmt(vals.at(-1)))}</li>`:'')
+  +(!P.st.length?'<li class="sol">題目和答案是同一格，不用換算。</li>':'');
+ drawArrows()}
+function drawArrows(){if(!P||!P.t||!gw.clientWidth){ov.innerHTML='';return}const W=gw.getBoundingClientRect();
+ const R=p=>{const b=cellEl(p).getBoundingClientRect();return{l:b.left-W.left,r:b.right-W.left,t:b.top-W.top,b:b.bottom-W.top,cx:(b.left+b.right)/2-W.left,cy:(b.top+b.bottom)/2-W.top}};
+ let h=`<defs><marker id="mh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--h)"/></marker><marker id="mv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--v)"/></marker></defs>`;
+ P.st.slice(0,shown).forEach((x,i)=>{const A=R(x.a),B=R(x.b),col=x.d==='h'?'var(--h)':'var(--v)',lab=x.op+x.k,w=lab.length*8+12;let x1,y1,x2,y2,lx,ly;
+  if(x.d==='h'){y1=y2=A.cy;if(B.l>A.l){x1=A.r+2;x2=B.l-3}else{x1=A.l-2;x2=B.r+3}lx=(x1+x2)/2;ly=A.t-17}
+  else{x1=x2=A.cx;if(B.t>A.t){y1=A.b+2;y2=B.t-3}else{y1=A.t-2;y2=B.b+3}lx=A.cx+8+w/2;ly=(y1+y2)/2}
+  h+=`<g class="arw${i===shown-1?' new':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" marker-end="url(#${x.d==='h'?'mh':'mv'})"/><rect x="${lx-w/2}" y="${ly-12}" width="${w}" height="24" rx="12" fill="${col}"/><text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Barlow Semi Condensed,sans-serif">${lab}</text></g>`});
+ ov.innerHTML=h}
+const roGrid=new ResizeObserver(drawArrows);roGrid.observe(gw);
+$('#st1').onclick=()=>{if(P&&P.t&&shown<P.st.length){shown++;paint()}};
+$('#stA').onclick=()=>{if(P&&P.t){shown=P.st.length;paint()}};
+$('#st0').onclick=()=>{shown=0;paint()};
+$('#f2').onsubmit=e=>{e.preventDefault();const v=parse($('#in2').value),fb=$('#fb2');if(!v){fb.className='fb bad';fb.textContent='請輸入數字';return}
+ const ok=eq(v,P.r);if(!done2){sc2[1]++;if(ok)sc2[0]++;done2=true}$('#sc2').textContent=`答對 ${sc2[0]} / ${sc2[1]}`;
+ fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?'答對了！右邊是完整路徑。':'還不對，看看路徑一步一步算。';shown=P.st.length;paint()};
+$('#nx2').onclick=next2;
+/* free mode */
+function freeVal(){return parse($('#fv').value)}
+$('#mode2').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('#mode2').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const f=mode==='free';$('#quizbox').hidden=f;$('#freebox').hidden=!f;$('#ty2').hidden=f;$('#sc2').hidden=f;gw.classList.toggle('free',f);$('#fb2').textContent='';
+ if(f){P={s:[0,0],t:[2,1],v:freeVal()||F(72)};P.st=path(P.s,P.t);shown=0;$('#fu').textContent=U(P.s);paint()}else next2()};
+gw.onclick=e=>{if(mode!=='free')return;const c=e.target.closest('.cell');if(!c)return;const p=[+c.dataset.r,+c.dataset.c];
+ if(!P.s||P.t){P.s=p;P.t=null}else if(p[0]===P.s[0]&&p[1]===P.s[1])return;else P.t=p;
+ P.v=freeVal()||F(1);P.st=P.t?path(P.s,P.t):[];shown=0;$('#fu').textContent=U(P.s);paint()};
+$('#fv').oninput=()=>{const v=freeVal();if(v&&P){P.v=v;paint()}};
+
+/* ---------- practice sheets ---------- */
+function sheet(id,gen){const el=$(id),ol=el.querySelector('ol'),msg=el.querySelector('[data-msg]');let items=[];
+ const make=()=>{items=Array.from({length:10},gen);ol.innerHTML='';items.forEach(it=>{const li=document.createElement('li');li.append(it.q+'　');const k=document.createElement('span');k.className='k';k.textContent='答：'+it.a;li.append(k);ol.append(li)})};
+ el.onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='gen'){make();msg.textContent=''}
+  if(a==='key'){el.classList.toggle('show');b.textContent=el.classList.contains('show')?'隱藏答案':'顯示答案'}
+  if(a==='copy'){const txt=items.map((it,i)=>`${i+1}. ${it.q}`).join('\n')+'\n\n答案：\n'+items.map((it,i)=>`${i+1}. ${it.a}`).join('\n');
+   try{await navigator.clipboard.writeText(txt);msg.textContent='已複製題目與答案。'}catch{msg.textContent='無法複製，請直接選取文字。'}}};
+ make()}
+sheet('#sh1',()=>{const q=genQ1('all');return{q:q.q,a:q.cmp?(q.ans==='一樣'?'一樣快':q.ans+'比較快'):`${q.ans} ${q.u}`}});
+sheet('#sh2',()=>{const p=genConv('all');return{q:qText(p,'＿＿＿＿'),a:`${fmt(p.r)} ${U(p.t)}`}});
+
+next1();next2();route();
+}
+</script>
+</body>
+</html>
