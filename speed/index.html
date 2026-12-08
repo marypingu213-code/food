@@ -52,7 +52,7 @@ button:hover{border-color:var(--sign)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--q);outline-offset:2px}
 button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.qtext{font-size:clamp(19px,2.4vw,23px);font-weight:700;margin:4px 0 14px;line-height:1.5}
+.qtext{white-space:pre-line;font-size:clamp(19px,2.4vw,23px);font-weight:700;margin:4px 0 14px;line-height:1.5}
 .ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .ans input{font:inherit;font-size:20px;width:9em;min-height:48px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .fb{margin-top:12px;min-height:1.6em;font-weight:700}
@@ -280,16 +280,16 @@ $('#go').onclick=()=>{const W=rs.clientWidth,x0=30,x1=W-20;if(matchMedia('(prefe
  const step=now=>{const p=Math.min(1,(now-t0)/dur);carX=x0+46+(x1-x0-46)*p;road();if(p<1)requestAnimationFrame(step);else carX=null};requestAnimationFrame(step)};
 
 /* ---------- part 1: quiz ---------- */
-const CTX=[{w:'小明',a:'走路',n:'人',L:0,T:0,s:[3,6]},{w:'小華',a:'騎腳踏車',n:'人',L:0,T:0,s:[10,20]},{w:'高鐵',a:'行駛',n:'列車',L:0,T:0,s:[18,30],k:10},{w:'汽車',a:'行駛',n:'輛車',L:0,T:0,s:[8,22],k:5},{w:'蝸牛',a:'爬行',n:'隻蝸牛',L:2,T:1,s:[3,15]},{w:'阿美',a:'跑步',n:'人',L:1,T:1,s:[12,25],k:10},{w:'獵豹',a:'奔跑',n:'隻獵豹',L:1,T:2,s:[20,30]},{w:'烏龜',a:'爬行',n:'隻烏龜',L:1,T:1,s:[2,8]},{w:'飛機',a:'飛行',n:'架飛機',L:0,T:0,s:[12,18],k:50}];
+const CTX=[{w:'小明',a:'走路',n:'人',L:0,T:0,s:[3,6],t:[1,2,3,1.5]},{w:'小華',a:'騎腳踏車',n:'人',L:0,T:0,s:[10,20],t:[1,2,3,1.5]},{w:'爸爸',a:'騎機車',n:'人',L:0,T:0,s:[6,12],k:5,t:[1,2,1.5]},{w:'公車',a:'行駛',n:'輛公車',L:0,T:0,s:[5,8],k:5,t:[1,2]},{w:'汽車',a:'行駛',n:'輛車',L:0,T:0,s:[8,20],k:5,t:[1,2,3,4,1.5,2.5]},{w:'高鐵',a:'行駛',n:'列車',L:0,T:0,s:[24,30],k:10,t:[1,2,1.5]},{w:'飛機',a:'飛行',n:'架飛機',L:0,T:0,s:[12,18],k:50,t:[1,2,3,4]},{w:'阿美',a:'跑步',n:'人',L:1,T:1,s:[15,25],k:10,t:[2,3,4,5,6,10]},{w:'小英',a:'游泳',n:'人',L:1,T:1,s:[6,12],k:5,t:[2,3,4,5,10]},{w:'烏龜',a:'爬行',n:'隻烏龜',L:1,T:1,s:[2,8],t:[2,3,4,5,6,10]},{w:'蝸牛',a:'爬行',n:'隻蝸牛',L:2,T:1,s:[3,12],t:[2,3,4,5,6,10]},{w:'獵豹',a:'奔跑',n:'隻獵豹',L:1,T:2,s:[20,30],t:[3,4,5,6,8,10]}];
 const T1={all:'全部',v:'求速度',d:'求距離',t:'求時間',c:'比快慢'};
 function genQ1(type){if(type==='all')type=pick(['v','d','t','c']);const c=pick(CTX),L=LEN[c.L],T=TIME[c.T];
  const sp=()=>ri(c.s[0],c.s[1])*(c.k||1);
- const tm=s=>(s%2===0&&Math.random()<.25)?ri(2,7)+.5:ri(2,9);
+ const tm=()=>pick(c.t);
  let s=sp(),t=tm(s),d=s*t;
  if(type==='v')return{q:`${c.w}${c.a} ${t} ${T.z}，共 ${d} ${L.z}。${c.w}的${T.sp}是多少${L.z}？`,ans:s,u:`${L.u}/${T.u}`,sol:`速度 ＝ 距離 ÷ 時間 ＝ ${d} ÷ ${t} ＝ ${s}（${T.sp} ${s} ${L.z}）`};
  if(type==='d')return{q:`${c.w}以${T.sp} ${s} ${L.z}${c.a} ${t} ${T.z}，共${c.a}多少${L.z}？`,ans:d,u:L.z,sol:`距離 ＝ 速度 × 時間 ＝ ${s} × ${t} ＝ ${d}（${L.z}）`};
  if(type==='t')return{q:`${c.w}以${T.sp} ${s} ${L.z}${c.a}，${c.a} ${d} ${L.z}需要幾${T.z}？`,ans:t,u:T.z,sol:`時間 ＝ 距離 ÷ 速度 ＝ ${d} ÷ ${s} ＝ ${t}（${T.z}）`};
- let s2=sp();if(Math.random()<.15)s2=s;let t2=ri(2,9);while(t2===t)t2=ri(2,9);const d2=s2*t2;
+ let s2=sp();if(Math.random()<.15)s2=s;let t2=pick(c.t);for(let j=0;j<20&&t2===t;j++)t2=pick(c.t);if(t2===t)t2=t+1;const d2=s2*t2;
  const win=s>s2?'甲':s<s2?'乙':'一樣';
  return{q:`甲、乙兩${c.n}${c.a}：甲 ${t} ${T.z}${c.a} ${d} ${L.z}，乙 ${t2} ${T.z}${c.a} ${d2} ${L.z}。誰比較快？`,ans:win,cmp:1,sol:`甲：${d} ÷ ${t} ＝ ${s}，乙：${d2} ÷ ${t2} ＝ ${s2}（${T.sp}，${L.z}）→ ${win==='一樣'?'一樣快':win+'比較快'}`}}
 let ty1='all',Q1,sc1=[0,0],done1=false;
@@ -311,14 +311,14 @@ const ap=(f,st)=>st.op==='×'?mul(f,st.k):div(f,st.k);
 const runAll=(v,st)=>st.reduce((f,x)=>ap(f,x),v);
 const U=([r,c])=>`${LEN[c].u}/${TIME[r].u}`;
 const T2={all:'混合',h:'只換長度',v:'只换時間',b:'長度和時間都換'};T2.v='只換時間';
-function genConv(kind){if(kind==='all')kind=pick(['h','v','b','b']);let s,t;
- for(;;){s=[ri(0,2),ri(0,2)];t=[ri(0,2),ri(0,2)];if(t[0]<s[0]||t[1]<s[1])continue;const sr=s[0]===t[0],sc=s[1]===t[1];
-  if(kind==='h'&&sr&&!sc)break;if(kind==='v'&&sc&&!sr)break;if(kind==='b'&&!sr&&!sc)break}
- const st=path(s,t);let best=null;
- for(let i=0;i<600;i++){const m=ri(1,99),e=pick([-1,0,0,0,1,1,2]);const v=e>=0?F(m*10**e):F(m,10);const r=runAll(v,st),k=decs(r);
-  if(k<0||k>(i<400?2:3))continue;const x=Number(r.n)/Number(r.d);if(x<.001||x>1e8)continue;best={v,r};if(k===0||Math.random()<.3)break}
- if(!best){const v=F(36000*ri(1,5));best={v,r:runAll(v,st)}}
- return{s,t,v:best.v,r:best.r,st}}
+/* life situations with realistic speeds, written in the unit people normally use */
+const LIFE=[{n:'小明走路',o:[[[0,0],[3,3.6,4.2,4.8,5.4,6]],[[1,1],[60,66,72,78,84,90]]]},{n:'阿美跑步',o:[[[0,0],[9,10.8,12,14.4]],[[1,1],[150,180,210,240,270,300]]]},{n:'小華騎腳踏車',o:[[[0,0],[12,14.4,15,18,21.6,24]],[[1,1],[200,240,300,360]]]},{n:'爸爸騎機車',o:[[[0,0],[30,36,42,48,54,60]]]},{n:'公車在市區行駛',o:[[[0,0],[24,30,36,42,48]]]},{n:'捷運列車行駛',o:[[[0,0],[36,48,54,60,72]]]},{n:'汽車在高速公路上行駛',o:[[[0,0],[72,78,84,90,96,102,108]]]},{n:'高鐵列車行駛',o:[[[0,0],[240,252,270,288,300]]]},{n:'飛機在天空飛行',o:[[[0,0],[720,756,810,864,900]]]},{n:'蝸牛爬行',o:[[[1,2],[3,4,5,6,8,9,10,12]],[[0,2],[180,240,300,360,480,600]]]},{n:'烏龜爬行',o:[[[1,1],[3,4,5,6,8,9,10,12]]]},{n:'螞蟻爬行',o:[[[1,2],[60,90,120,180,240]]]},{n:'百貨公司的電扶梯',o:[[[2,1],[.4,.5,.6]],[[1,1],[24,30,36]]]},{n:'小英游泳',o:[[[1,1],[30,36,42,48,54,60]]]},{n:'獵豹奔跑',o:[[[1,1],[1500,1560,1620,1680,1800]],[[0,0],[90,99,108]]]}];
+function genConv(kind){if(kind==='all')kind=pick(['h','v','b','b']);
+ for(let k=0;k<4000;k++){const c=pick(LIFE),[s,vals]=pick(c.o),t=[ri(s[0],2),ri(s[1],2)],sr=s[0]===t[0],sc=s[1]===t[1];
+  if(sr&&sc)continue;if(kind==='h'&&!(sr&&!sc))continue;if(kind==='v'&&!(sc&&!sr))continue;if(kind==='b'&&(sr||sc))continue;
+  const v=parse(String(pick(vals))),st=path(s,t),r=runAll(v,st),d=decs(r);if(d<0||d>2||(d>0&&Math.random()<.6))continue;if(Number(r.n)/Number(r.d)<.1)continue;
+  return{s,t,v,r,st,ctx:c.n}}
+ const s=[0,0],t=[0,1],st=path(s,t),v=F(4);return{s,t,v,r:runAll(v,st),st,ctx:'小明走路'}}
 let mode='quiz',ty2='all',P,sc2=[0,0],done2=false,shown=0,gtCells=[];
 const gw=$('#gw'),ov=$('#ov');
 {let h='';for(let r=0;r<3;r++){h+=`<div class="rh">${TIME[r].sp}</div>`;for(let c=0;c<3;c++)h+=`<div class="cell" data-r="${r}" data-c="${c}"><span>${LEN[c].u}/${TIME[r].u}</span><span class="val num"></span></div>`}gw.insertAdjacentHTML('beforeend',h)}
@@ -326,7 +326,7 @@ const cellEl=([r,c])=>gw.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
 $('#ty2').innerHTML=Object.entries(T2).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${k==='all'}">${v}</button>`).join('');
 $('#ty2').onclick=e=>{const b=e.target.closest('button');if(!b)return;ty2=b.dataset.t;$('#ty2').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));next2()};
 function qText(p,blank='？'){return`${TIME[p.s[0]].sp} ${fmt(p.v)} ${LEN[p.s[1]].z}（${U(p.s)}） ＝ ${TIME[p.t[0]].sp} ${blank} ${LEN[p.t[1]].z}（${U(p.t)}）`}
-function next2(){P=genConv(ty2);done2=false;shown=0;$('#q2').textContent=qText(P);$('#u2').textContent=U(P.t);$('#in2').value='';$('#fb2').textContent='';$('#fb2').className='fb';paint()}
+function next2(){P=genConv(ty2);done2=false;shown=0;$('#q2').textContent=P.ctx+'\n'+qText(P);$('#u2').textContent=U(P.t);$('#in2').value='';$('#fb2').textContent='';$('#fb2').className='fb';paint()}
 function paint(){gw.querySelectorAll('.cell').forEach(el=>{el.className='cell';el.querySelector('.val').textContent=''});
  if(!P){ov.innerHTML='';$('#steps').innerHTML='';return}
  if(P.s){const e=cellEl(P.s);e.classList.add('q');e.querySelector('.val').textContent=P.v?fmt(P.v):''}
@@ -378,7 +378,7 @@ function sheet(id,gen){const el=$(id),ol=el.querySelector('ol'),msg=el.querySele
    try{await navigator.clipboard.writeText(txt);msg.textContent='已複製題目與答案。'}catch{msg.textContent='無法複製，請直接選取文字。'}}};
  make()}
 sheet('#sh1',()=>{const q=genQ1('all');return{q:q.q,a:q.cmp?(q.ans==='一樣'?'一樣快':q.ans+'比較快'):`${q.ans} ${q.u}`}});
-sheet('#sh2',()=>{const p=genConv('all');return{q:qText(p,'＿＿＿＿'),a:`${fmt(p.r)} ${U(p.t)}`}});
+sheet('#sh2',()=>{const p=genConv('all');return{q:p.ctx+'：'+qText(p,'＿＿＿＿'),a:`${fmt(p.r)} ${U(p.t)}`}});
 
 /* ---------- part 3: mixed practice ---------- */
 const mulF=(a,b)=>F(a.n*b.n,a.d*b.d),divF=(a,b)=>F(a.n*b.d,a.d*b.n);
@@ -397,16 +397,16 @@ function genMixed(){for(let i=0;i<500;i++){const c=pick(PCTX),s=parse(String(c.s
    return{lv:'進階',q:`${c.w}以${T.sp} ${fmt(s)} ${L.z}${c.a}，${c.a} ${fmt(d)} ${LL.z}需要幾${TT.z}？`,ans:t,u:TT.z,
    hint:`先把速度換成「${U([T2,Ld])}」，和距離、時間的單位一致才能相除。（先左右，再上下）`,
    sol:[`① 換速度：${cv.txt}`,`② 時間 ＝ 距離 ÷ 速度 ＝ ${fmt(d)} ÷ ${fmt(cv.f)} ＝ ${fmt(t)} ${TT.z}`]}}
-  const v0=divF(dL,t);if(!nice(v0,3))continue;const col=ri(c.L,Math.min(2,c.L+1)),cv=conv(v0,[T2,c.L],[T2,col]);if(!cv.ok||!nice(cv.f,2))continue;
+  const v0=divF(dL,t);if(!nice(v0,3))continue;const col=Number(v0.n)<Number(v0.d)&&c.L<2?c.L+1:ri(c.L,Math.min(2,c.L+1)),cv=conv(v0,[T2,c.L],[T2,col]);if(!cv.ok||!nice(cv.f,2))continue;
   return{lv:'進階',q:`${c.w}${c.a} ${fmt(t)} ${TT.z}，共 ${fmt(dL)} ${L.z}。${c.w}的${TT.sp}是多少${LEN[col].z}？`,ans:cv.f,u:U([T2,col]),
    hint:`先用「距離 ÷ 時間」算出${TT.sp}（${U([T2,c.L])}）`+(col!==c.L?`，再往右換成 ${U([T2,col])}。`:'。'),
    sol:[`① ${TT.sp}：${fmt(dL)} ÷ ${fmt(t)} ＝ ${fmt(v0)} ${U([T2,c.L])}`].concat(col!==c.L?[`② 換算：${cv.txt}`]:[])}}
  return genBasic()}
 function genBasic(){if(Math.random()<.5){const q=genQ1(pick(['v','d','t']));return{lv:'基礎',q:q.q,ans:parse(String(q.ans)),u:q.u,hint:{v:'速度 ＝ 距離 ÷ 時間',d:'距離 ＝ 速度 × 時間',t:'時間 ＝ 距離 ÷ 速度'}[q.sol.slice(0,2)==='速度'?'v':q.sol.slice(0,2)==='距離'?'d':'t'],sol:[q.sol]}}
  const p=genConv('all'),c=conv(p.v,p.s,p.t);
- return{lv:'基礎',q:`${TIME[p.s[0]].sp} ${fmt(p.v)} ${LEN[p.s[1]].z}，等於${TIME[p.t[0]].sp}多少${LEN[p.t[1]].z}？`,ans:p.r,u:U(p.t),hint:`在表格上從 ${U(p.s)} 走到 ${U(p.t)}：先左右，再上下。`,sol:[c.txt]}}
+ return{lv:'基礎',q:`${p.ctx}，${TIME[p.s[0]].sp} ${fmt(p.v)} ${LEN[p.s[1]].z}。換成${TIME[p.t[0]].sp}，是多少${LEN[p.t[1]].z}？`,ans:p.r,u:U(p.t),hint:`在表格上從 ${U(p.s)} 走到 ${U(p.t)}：先左右，再上下。`,sol:[c.txt]}}
 function genCmp(){for(let i=0;i<500;i++){const cl=r=>[r,r===0?0:r===2?1:ri(0,1)],a=cl(ri(0,2)),b=cl(ri(0,2));if(a[0]===b[0])continue;
-  const sa=ri(5,30),sb=Math.random()<.15?sa:sa+pick([-3,-2,-1,1,2,3]);const va=conv(F(sa),[2,1],a).f,vb=conv(F(sb),[2,1],b).f;
+  const sa=ri(10,30),sb=Math.random()<.15?sa:sa+pick([-3,-2,-1,1,2,3]);const va=conv(F(sa),[2,1],a).f,vb=conv(F(sb),[2,1],b).f;
   if(!nice(va,2)||!nice(vb,2))continue;const g=[Math.max(a[0],b[0]),Math.max(a[1],b[1])],ca=conv(va,a,g),cb=conv(vb,b,g);if(!ca.ok||!cb.ok)continue;const win=sa>sb?'甲':sa<sb?'乙':'一樣';
   const same=(p,q)=>p[0]===q[0]&&p[1]===q[1];
   return{lv:'挑戰',cmp:1,q:`甲車${TIME[a[0]].sp} ${fmt(va)} ${LEN[a[1]].z}，乙車${TIME[b[0]].sp} ${fmt(vb)} ${LEN[b[1]].z}。哪一輛車比較快？`,ans:win,
