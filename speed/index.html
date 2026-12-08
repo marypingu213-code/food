@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>速度與單位換算</title>
-<meta name="claude:search" content="六年級數學速度單元的互動教學頁：用道路圖理解「速度＝距離÷時間」與三個公式，並有求速度、距離、時間與比快慢的隨機測驗。第二部分以時速、分速、秒速 × km、m、cm 的九宮格表做單位換算，標出題目格與答案格，並以箭頭畫出先左右（×1000、×100）再上下（×60）的換算路徑。可產生練習卷。第三部分是綜合練習，有基礎、單位不同的進階題與比快慢挑戰題，附提示、詳解與批改。">
+<meta name="claude:search" content="六年級數學速度單元的互動教學頁：用道路圖理解「速度＝距離÷時間」與三個公式，並有求速度、距離、時間與比快慢的隨機測驗、計算機，以及可輸入校名班級、A4 列印的 6 題練習卷。第二部分以時速、分速、秒速 × km、m、cm 的九宮格表做單位換算，標出題目格與答案格，並以箭頭畫出先左右（×1000、×100）再上下（×60）的換算路徑。可產生練習卷。第三部分是綜合練習，有基礎、單位不同的進階題與比快慢挑戰題，附提示、詳解與批改。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -79,10 +79,31 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
 .steps li.v{border-color:var(--v)}
 .steps small{display:block;color:var(--mute)}
 .rule{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:0}
-.sheet ol{padding-left:1.6em;margin:10px 0}
-.sheet li{margin:6px 0}
-.sheet .k{color:var(--a);font-weight:700;display:none}
-.sheet.show .k{display:inline}
+.sheet .k{color:var(--a);font-weight:700;display:none;margin-top:6px}
+.sheet.show .k,#printArea.show .k{display:block}
+.phead{margin:6px 0 10px}
+.ptl{font-weight:900;font-size:21px;padding:6px 10px;border:2px dashed var(--line);border-radius:10px;background:var(--bg);outline:none}
+.ptl:focus{border-color:var(--sign)}
+.phint{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.pname{text-align:right;font-weight:700;font-size:18px;margin-top:8px}
+.pline{display:inline-block;width:12em;border-bottom:2px solid var(--ink);vertical-align:bottom;height:1.2em}
+.wsg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px dotted var(--mute)}
+.wc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-content:start;padding:14px 12px 22px;border-bottom:1px dotted var(--mute);border-right:1px dotted var(--mute);font-size:17px;font-weight:700;line-height:1.6}
+.wc:nth-child(2n){border-right:0}
+.wn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--sign);color:var(--sign);font:700 15px "Barlow Semi Condensed",sans-serif}
+@media(max-width:600px){.wsg{grid-template-columns:minmax(0,1fr)}.wc{border-right:0}}
+#printArea{display:none}
+@page{size:A4 portrait;margin:12mm}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;background:#fff}#printArea .ptl{border:0;padding:0;font-size:17pt;background:none}#printArea .pname{font-size:13pt;margin-top:3mm}#printArea .pline{width:48mm;border-color:#000}#printArea .wsg{height:238mm;grid-auto-rows:1fr;border-color:#888}#printArea .wc{font-size:13pt;border-color:#888;padding:4mm;break-inside:avoid}#printArea .wn{border-color:#00704a;color:#00704a}}
+.calc{background:light-dark(#1f2a30,#0b1114);border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.18);align-self:start;max-width:380px;width:100%;justify-self:center}
+.cdisp{background:light-dark(#e7f3ea,#16231b);border-radius:10px;padding:8px 12px;text-align:right;margin-bottom:12px;min-height:84px}
+.cexp{font:700 18px "Barlow Semi Condensed",sans-serif;color:var(--mute);min-height:1.4em;overflow-wrap:anywhere}
+.cres{font-size:34px;font-weight:700;line-height:1.1;color:var(--ink);overflow-wrap:anywhere}
+.ckeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ckeys button{font:700 22px "Barlow Semi Condensed",sans-serif;min-height:52px;padding:0;border:0;border-radius:12px;background:light-dark(#f4f6f7,#26323a);color:var(--ink)}
+.ckeys button.op{background:light-dark(#d9efe1,#1f3a2a);color:var(--sign)}
+.ckeys button.ceq{background:var(--sign);color:#fff}
+.ckeys button.cl{background:light-dark(#fde2e2,#3a1f1f);color:var(--bad)}
 .arw line{stroke-width:3.5}
 .arw.new line{stroke-dasharray:120;stroke-dashoffset:120;animation:dash .5s ease-out forwards}
 @keyframes dash{to{stroke-dashoffset:0}}
@@ -119,6 +140,25 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
 <main>
 <section id="p1">
  <div class="band"><div class="wrap">
+  <div class="row2">
+   <div class="panel">
+    <h3 class="ft">公式</h3>
+    <p class="fm">速度 ＝ 距離 ÷ 時間</p>
+    <p class="fm">距離 ＝ 速度 × 時間</p>
+    <p class="fm">時間 ＝ 距離 ÷ 速度</p>
+    <p class="sol" style="margin-top:10px">例：3 小時走 180 公里，時速 ＝ 180 ÷ 3 ＝ 60 公里。<br>時速 60 公里走 2 小時，距離 ＝ 60 × 2 ＝ 120 公里。<br>時速 60 公里走 300 公里，時間 ＝ 300 ÷ 60 ＝ 5 小時。</p>
+   </div>
+   <div class="panel">
+    <h3 class="ft">速度的單位怎麼讀</h3>
+    <p class="ur"><b class="uh">時速</b>：每 1 <b class="uh">小時</b>走的距離，如 <span class="nw">60 km/<b class="uh">hr</b></span><span class="nw">（公里/<b class="uh">小時</b>）</span></p>
+    <p class="ur"><b class="um">分速</b>：每 1 <b class="um">分鐘</b>走的距離，如 <span class="nw">80 m/<b class="um">min</b></span><span class="nw">（公尺/<b class="um">分</b>）</span></p>
+    <p class="ur"><b class="us">秒速</b>：每 1 <b class="us">秒</b>走的距離，如 <span class="nw">5 m/<b class="us">s</b></span><span class="nw">（公尺/<b class="us">秒</b>）</span></p>
+    <p class="sol" style="margin:8px 0 0">速度的單位 ＝ 距離單位 ／ 時間單位，斜線讀作「每」。</p>
+   </div>
+  </div>
+ </div></div>
+
+ <div class="band"><div class="wrap">
   <div class="hero">
    <div class="panel">
     <div class="sign">速度 ＝ 距離 ÷ 時間</div>
@@ -138,25 +178,6 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
   </div>
  </div></div>
 
- <div class="band soft"><div class="wrap">
-  <div class="row2">
-   <div class="panel">
-    <h3 class="ft">公式</h3>
-    <p class="fm">速度 ＝ 距離 ÷ 時間</p>
-    <p class="fm">距離 ＝ 速度 × 時間</p>
-    <p class="fm">時間 ＝ 距離 ÷ 速度</p>
-    <p class="sol" style="margin-top:10px">例：3 小時走 180 公里，時速 ＝ 180 ÷ 3 ＝ 60 公里。<br>時速 60 公里走 2 小時，距離 ＝ 60 × 2 ＝ 120 公里。<br>時速 60 公里走 300 公里，時間 ＝ 300 ÷ 60 ＝ 5 小時。</p>
-   </div>
-   <div class="panel">
-    <h3 class="ft">速度的單位怎麼讀</h3>
-    <p class="ur"><b class="uh">時速</b>：每 1 <b class="uh">小時</b>走的距離，如 <span class="nw">60 km/<b class="uh">hr</b></span><span class="nw">（公里/<b class="uh">小時</b>）</span></p>
-    <p class="ur"><b class="um">分速</b>：每 1 <b class="um">分鐘</b>走的距離，如 <span class="nw">80 m/<b class="um">min</b></span><span class="nw">（公尺/<b class="um">分</b>）</span></p>
-    <p class="ur"><b class="us">秒速</b>：每 1 <b class="us">秒</b>走的距離，如 <span class="nw">5 m/<b class="us">s</b></span><span class="nw">（公尺/<b class="us">秒</b>）</span></p>
-    <p class="sol" style="margin:8px 0 0">速度的單位 ＝ 距離單位 ／ 時間單位，斜線讀作「每」。</p>
-   </div>
-  </div>
- </div></div>
-
  <div class="band"><div class="wrap grid2">
   <div class="panel">
    <span class="score num" id="sc1">0 / 0</span>
@@ -167,10 +188,16 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
    <div class="ans" id="cmp1" hidden><button type="button" data-c="甲">甲比較快</button><button type="button" data-c="乙">乙比較快</button><button type="button" data-c="一樣">一樣快</button><button type="button" id="nx1b">下一題</button></div>
    <div class="fb" id="fb1"></div>
   </div>
-  <div class="panel sheet" id="sh1">
+  <div class="calc" id="calc1" aria-label="計算機">
+   <div class="cdisp"><div class="cexp"></div><div class="cres num">0</div></div>
+   <div class="ckeys"></div>
+  </div>
+ </div></div>
+ <div class="band soft"><div class="wrap">
+  <div class="panel sheet" id="sh1" data-title="速度練習卷">
    <h2>練習卷</h2>
-   <div class="chips"><button class="pri" data-act="gen">產生 10 題</button><button data-act="key">顯示答案</button><button data-act="copy">複製文字</button></div>
-   <ol></ol><p class="sol" data-msg></p>
+   <div class="chips"><button class="pri" data-act="gen">產生 6 題</button><button data-act="key">顯示答案</button><button data-act="print">列印</button></div>
+   <div class="wsg"></div><p class="sol" data-msg></p>
   </div>
  </div></div>
 </section>
@@ -210,10 +237,10 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
   </div>
  </div></div>
  <div class="band soft"><div class="wrap">
-  <div class="panel sheet" id="sh2">
+  <div class="panel sheet" id="sh2" data-title="速度單位換算練習卷">
    <h2>換算練習卷</h2>
-   <div class="chips"><button class="pri" data-act="gen">產生 10 題</button><button data-act="key">顯示答案</button><button data-act="copy">複製文字</button></div>
-   <ol></ol><p class="sol" data-msg></p>
+   <div class="chips"><button class="pri" data-act="gen">產生 6 題</button><button data-act="key">顯示答案</button><button data-act="print">列印</button></div>
+   <div class="wsg"></div><p class="sol" data-msg></p>
   </div>
  </div></div>
 </section>
@@ -369,16 +396,36 @@ gw.onclick=e=>{if(mode!=='free')return;const c=e.target.closest('.cell');if(!c)r
 $('#fv').oninput=()=>{const v=freeVal();if(v&&P){P.v=v;paint()}};
 
 /* ---------- practice sheets ---------- */
-function sheet(id,gen){const el=$(id),ol=el.querySelector('ol'),msg=el.querySelector('[data-msg]');let items=[];
- const make=()=>{items=Array.from({length:10},gen);ol.innerHTML='';items.forEach(it=>{const li=document.createElement('li');li.append(it.q+'　');const k=document.createElement('span');k.className='k';k.textContent='答：'+it.a;li.append(k);ol.append(li)})};
- el.onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+function sheet(id,gen){const el=$(id),grid=el.querySelector('.wsg'),msg=el.querySelector('[data-msg]'),key='speed-'+id.slice(1)+'-title';let items=[];
+ el.querySelector('.wsg').insertAdjacentHTML('beforebegin',`<div class="phead"><div class="ptl" contenteditable="true" spellcheck="false" aria-label="練習卷標題（可修改）">○○國小　○年○班　${el.dataset.title}</div><p class="phint">點上面的標題，可以直接輸入學校和班級。列印時會印在 A4 紙的最上方。</p><div class="pname">姓名：<span class="pline"></span></div></div>`);
+ const pt=el.querySelector('.ptl');try{const v=localStorage.getItem(key);if(v)pt.textContent=v}catch{}
+ pt.addEventListener('input',()=>{try{localStorage.setItem(key,pt.textContent)}catch{}});pt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pt.blur()}});
+ const make=()=>{items=Array.from({length:6},gen);grid.innerHTML='';items.forEach((it,i)=>{const c=document.createElement('div');c.className='wc';c.innerHTML=`<span class="wn">${i+1}</span><div><div class="wq"></div><div class="k"></div></div>`;c.querySelector('.wq').textContent=it.q;c.querySelector('.k').textContent='答：'+it.a;grid.append(c)})};
+ el.onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='gen'){make();msg.textContent=''}
   if(a==='key'){el.classList.toggle('show');b.textContent=el.classList.contains('show')?'隱藏答案':'顯示答案'}
-  if(a==='copy'){const txt=items.map((it,i)=>`${i+1}. ${it.q}`).join('\n')+'\n\n答案：\n'+items.map((it,i)=>`${i+1}. ${it.a}`).join('\n');
-   try{await navigator.clipboard.writeText(txt);msg.textContent='已複製題目與答案。'}catch{msg.textContent='無法複製，請直接選取文字。'}}};
+  if(a==='print'){let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.append(pa)}
+   pa.className=el.classList.contains('show')?'show':'';pa.innerHTML='';const h=el.querySelector('.phead').cloneNode(true);h.querySelector('.phint').remove();h.querySelector('.ptl').removeAttribute('contenteditable');pa.append(h,grid.cloneNode(true));
+   try{window.print()}catch{msg.textContent='這個瀏覽器不能直接列印，請用瀏覽器選單的「列印」。'}}};
  make()}
 sheet('#sh1',()=>{const q=genQ1('all');return{q:q.q,a:q.cmp?(q.ans==='一樣'?'一樣快':q.ans+'比較快'):`${q.ans} ${q.u}`}});
 sheet('#sh2',()=>{const p=genConv('all');return{q:p.ctx+'：'+qText(p,'＿＿＿＿'),a:`${fmt(p.r)} ${U(p.t)}`}});
+/* free calculator (follows 先乘除後加減、括號先算) */
+{const C=$('#calc1'),keys=C.querySelector('.ckeys'),ex=C.querySelector('.cexp'),rs=C.querySelector('.cres');let cx='',done=false;
+ const K=['C','←','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+'];
+ keys.innerHTML=K.map(k=>`<button type="button" data-k="${k}" class="${k==='C'||k==='←'?'cl':k==='='?'ceq':'+−×÷()'.includes(k)?'op':''}">${k}</button>`).join('');
+ const ev=str=>{const t=str.match(/\d+(?:\.\d+)?|[+−×÷()]/g)||[];let i=0;
+  const num=()=>{const x=t[i++];if(x==='('){const v=add();if(t[i++]!==')')throw 0;return v}if(/^\d/.test(x||''))return+x;throw 0};
+  const mul=()=>{let v=num();while(t[i]==='×'||t[i]==='÷'){const o=t[i++],w=num();if(o==='÷'&&w===0)throw 1;v=o==='×'?v*w:v/w}return v};
+  const add=()=>{let v=mul();while(t[i]==='+'||t[i]==='−'){const o=t[i++],w=mul();v=o==='+'?v+w:v-w}return v};
+  const v=add();if(i!==t.length)throw 0;return v};
+ const show=r=>{ex.textContent=cx.replace(/([+−×÷])/g,' $1 ');rs.textContent=r??(cx.match(/[\d.]+$/)?.[0]||'0')};
+ keys.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+  if(k==='C'){cx='';done=false;return show()}if(done){done=false;if(/[\d.(]/.test(k))cx=''}
+  if(k==='←'){cx=cx.slice(0,-1);return show()}
+  if(k==='='){try{const v=ev(cx);done=true;show('= '+(Number.isInteger(v)?v:+v.toFixed(4)))}catch(err){show(err===1?'不能除以 0':'算式不完整')}return}
+  if(k==='.'&&/\d*\.\d*$/.test(cx.split(/[+−×÷()]/).pop()))return;
+  if('+−×÷'.includes(k)&&/[+−×÷]$/.test(cx))cx=cx.slice(0,-1);cx+=k;show()}}
 
 /* ---------- part 3: mixed practice ---------- */
 const mulF=(a,b)=>F(a.n*b.n,a.d*b.d),divF=(a,b)=>F(a.n*b.d,a.d*b.n);
