@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>速度與單位換算</title>
-<meta name="claude:search" content="六年級數學速度單元的互動教學頁：用道路圖理解「速度＝距離÷時間」，並有求速度、距離、時間與比快慢的隨機測驗。第二部分以時速、分速、秒速 × km、m、cm 的九宮格表做單位換算，標出題目格與答案格，並以箭頭畫出先左右（×1000、×100）再上下（×60）的換算路徑。可產生練習卷。第三部分是綜合練習，有基礎、單位不同的進階題與比快慢挑戰題，附提示、詳解與批改。">
+<meta name="claude:search" content="六年級數學速度單元的互動教學頁：用道路圖理解「速度＝距離÷時間」與三個公式，並有求速度、距離、時間與比快慢的隨機測驗。第二部分以時速、分速、秒速 × km、m、cm 的九宮格表做單位換算，標出題目格與答案格，並以箭頭畫出先左右（×1000、×100）再上下（×60）的換算路徑。可產生練習卷。第三部分是綜合練習，有基礎、單位不同的進階題與比快慢挑戰題，附提示、詳解與批改。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -40,8 +40,12 @@ label.rg{display:block;margin:12px 0 2px;font-weight:700}
 input[type=range]{width:100%;accent-color:var(--sign);height:32px}
 .big{font-size:clamp(34px,6vw,54px);font-weight:700;line-height:1}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.tri{width:100%;max-width:240px;display:block;margin:0 auto}
-.fm{font-size:20px;font-weight:700;margin:4px 0}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ft{font-size:clamp(24px,2.6vw,30px);font-weight:900;margin:0 0 10px;color:var(--sign)}
+.ur{margin:0 0 10px;font-size:18px}
+.nw{white-space:nowrap}
+.uh{color:light-dark(#d9480f,#ff8a4c)}.um{color:light-dark(#1d5fc4,#7fb0ff)}.us{color:light-dark(#8a2fc9,#c79bff)}
+.fm{font-size:22px;font-weight:700;margin:4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--sign)}
@@ -99,7 +103,7 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
 .psol{border-left:5px solid var(--a)}
 .ptop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 @media(max-width:860px){.plist{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:860px){.hero,.cv,.grid2{grid-template-columns:minmax(0,1fr)}.row3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.hero,.cv,.grid2{grid-template-columns:minmax(0,1fr)}.row3,.row2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.gw{column-gap:28px;row-gap:46px;grid-template-columns:2.2em repeat(3,minmax(0,1fr))}.cell{min-height:72px;font-size:13px}.cell .val{font-size:15px;overflow-wrap:normal}.rh{font-size:14px}.panel{padding:14px}}
 </style>
 </head>
@@ -135,30 +139,19 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
  </div></div>
 
  <div class="band soft"><div class="wrap">
-  <h2>一個三角形記住三個公式</h2>
-  <div class="row3">
+  <div class="row2">
    <div class="panel">
-    <svg class="tri" viewBox="0 0 240 200" role="img" aria-label="距離在上，速度和時間在下">
-     <polygon points="120,8 232,192 8,192" fill="none" stroke="var(--sign)" stroke-width="5" stroke-linejoin="round"/>
-     <line x1="64" y1="104" x2="176" y2="104" stroke="var(--sign)" stroke-width="4"/>
-     <line x1="120" y1="104" x2="120" y2="192" stroke="var(--sign)" stroke-width="4"/>
-     <text x="120" y="86" text-anchor="middle" font-size="26" font-weight="900" fill="var(--ink)">距離</text>
-     <text x="80" y="162" text-anchor="middle" font-size="22" font-weight="900" fill="var(--ink)">速度</text>
-     <text x="160" y="162" text-anchor="middle" font-size="22" font-weight="900" fill="var(--ink)">時間</text>
-    </svg>
-    <p class="sol" style="text-align:center;margin:8px 0 0">遮住要求的那一個：上下是「÷」，左右並排是「×」。</p>
-   </div>
-   <div class="panel">
+    <h3 class="ft">公式</h3>
     <p class="fm">速度 ＝ 距離 ÷ 時間</p>
     <p class="fm">距離 ＝ 速度 × 時間</p>
     <p class="fm">時間 ＝ 距離 ÷ 速度</p>
     <p class="sol" style="margin-top:10px">例：3 小時走 180 公里，時速 ＝ 180 ÷ 3 ＝ 60 公里。<br>時速 60 公里走 2 小時，距離 ＝ 60 × 2 ＝ 120 公里。<br>時速 60 公里走 300 公里，時間 ＝ 300 ÷ 60 ＝ 5 小時。</p>
    </div>
    <div class="panel">
-    <h3>速度的單位怎麼讀</h3>
-    <p style="margin:0 0 6px"><b>時速</b>：每 1 小時走的距離，如 60 km/hr（公里/小時）</p>
-    <p style="margin:0 0 6px"><b>分速</b>：每 1 分鐘走的距離，如 80 m/min（公尺/分）</p>
-    <p style="margin:0 0 6px"><b>秒速</b>：每 1 秒走的距離，如 5 m/s（公尺/秒）</p>
+    <h3 class="ft">速度的單位怎麼讀</h3>
+    <p class="ur"><b class="uh">時速</b>：每 1 <b class="uh">小時</b>走的距離，如 <span class="nw">60 km/<b class="uh">hr</b></span><span class="nw">（公里/<b class="uh">小時</b>）</span></p>
+    <p class="ur"><b class="um">分速</b>：每 1 <b class="um">分鐘</b>走的距離，如 <span class="nw">80 m/<b class="um">min</b></span><span class="nw">（公尺/<b class="um">分</b>）</span></p>
+    <p class="ur"><b class="us">秒速</b>：每 1 <b class="us">秒</b>走的距離，如 <span class="nw">5 m/<b class="us">s</b></span><span class="nw">（公尺/<b class="us">秒</b>）</span></p>
     <p class="sol" style="margin:8px 0 0">速度的單位 ＝ 距離單位 ／ 時間單位，斜線讀作「每」。</p>
    </div>
   </div>
