@@ -61,7 +61,7 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
 .score{float:right;color:var(--mute);font-weight:700}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 /* conversion table */
-.cv{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.cv{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
 .gw{position:relative;display:grid;grid-template-columns:2.8em repeat(3,minmax(0,1fr));column-gap:clamp(46px,8vw,76px);row-gap:48px;padding:34px 4px 8px}
 .gw>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .rh{display:grid;place-items:center;font-weight:900;font-size:17px}
@@ -74,10 +74,21 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
 .free .cell{cursor:pointer}
 .tag{display:inline-block;padding:1px 10px;border-radius:99px;color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
 .tq{background:var(--q)}.ta{background:var(--a)}.th{background:var(--h)}.tv{background:var(--v)}
-.steps{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
-.steps li{border-left:6px solid var(--h);padding:6px 12px;background:var(--soft);border-radius:0 10px 10px 0}
-.steps li.v{border-color:var(--v)}
-.steps small{display:block;color:var(--mute)}
+.cell{position:relative}
+.cell.can{border:3px dashed var(--sign);cursor:pointer;animation:canp 1.4s ease-in-out infinite}
+@keyframes canp{50%{background:color-mix(in srgb,var(--sign) 12%,var(--card))}}
+.cell.pend{border:3px solid var(--sign);background:color-mix(in srgb,var(--sign) 10%,var(--card))}
+.cell.a.pend{border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,var(--card))}
+.cell .sn{position:absolute;top:-12px;left:-12px;width:26px;height:26px;border-radius:50%;background:var(--sign);color:#fff;display:grid;place-items:center;font:700 14px "Barlow Semi Condensed",sans-serif}
+.cell input{font:700 18px "Barlow Semi Condensed",sans-serif;width:100%;max-width:7em;min-height:38px;margin-top:4px;padding:2px 6px;text-align:center;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.cell input.warn{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.shake{animation:shk .4s}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.hint2{margin:0 0 6px;padding:10px 14px;border-radius:12px;background:var(--soft);font-weight:700;font-size:17px;min-height:1.6em}
+.hint2:empty{display:none}
+.hint2.bad{color:var(--bad)}.hint2.ok{color:var(--ok)}
+.cv>.calc{justify-self:start}
+@media(prefers-reduced-motion:reduce){.cell.can,.shake{animation:none}}
 .rule{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:0}
 .sheet .k{color:var(--a);font-weight:700;display:none;margin-top:6px}
 .sheet.show .k,#printArea.show .k{display:block}
@@ -214,25 +225,18 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
    </div>
    <div id="freebox" hidden>
     <p style="margin:0 0 10px">點一格當<span class="tag tq">題目</span>，再點一格當<span class="tag ta">答案</span>，輸入題目的數值。</p>
-    <div class="ans"><label for="fv" style="font-weight:700">題目數值</label><input id="fv" inputmode="decimal" value="72"><span id="fu" style="font-weight:700"></span></div>
+    <div class="ans"><label for="fv" style="font-weight:700">題目數值</label><input id="fv" inputmode="decimal" value="72"><span id="fu" style="font-weight:700"></span><button type="button" id="frs">重新選格子</button></div>
    </div>
    <div class="fb" id="fb2"></div>
   </div>
   <div class="cv">
    <div class="panel">
+    <p class="hint2" id="hint2" aria-live="polite"></p>
     <div class="gw" id="gw"><svg id="ov" aria-hidden="true"></svg></div>
-    <p class="sol" style="margin:10px 0 0"><span class="tag tq">藍</span> 題目給的　<span class="tag ta">橘</span> 要求的答案　<span class="tag th">綠箭頭</span> 左右　<span class="tag tv">紫箭頭</span> 上下</p>
    </div>
-   <div>
-    <div class="chips"><button class="pri" id="st1">顯示下一步路徑</button><button id="stA">顯示全部路徑</button><button id="st0">清除路徑</button></div>
-    <div class="panel soft">
-     <h3>走法：先左右，再上下</h3>
-     <div class="rule">
-      <span class="tag th">左右</span><span>km → m 是 ×1000，m → cm 是 ×100。<b>往右 ×</b>（長度單位變小，數字變大）</span>
-      <span class="tag tv">上下</span><span>hr → min → s 每格 ÷60。<b>往下 ÷</b>（時間變短，走的距離變少）</span>
-     </div>
-     <ol class="steps" id="steps"></ol>
-    </div>
+   <div class="calc" id="calc2" aria-label="計算機">
+    <div class="cdisp"><div class="cexp"></div><div class="cres num">0</div></div>
+    <div class="ckeys"></div>
    </div>
   </div>
  </div></div>
@@ -353,47 +357,68 @@ const cellEl=([r,c])=>gw.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
 $('#ty2').innerHTML=Object.entries(T2).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${k==='all'}">${v}</button>`).join('');
 $('#ty2').onclick=e=>{const b=e.target.closest('button');if(!b)return;ty2=b.dataset.t;$('#ty2').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));next2()};
 function qText(p,blank='？'){return`${TIME[p.s[0]].sp} ${fmt(p.v)} ${LEN[p.s[1]].z}（${U(p.s)}） ＝ ${TIME[p.t[0]].sp} ${blank} ${LEN[p.t[1]].z}（${U(p.t)}）`}
-function next2(){P=genConv(ty2);done2=false;shown=0;$('#q2').textContent=P.ctx+'\n'+qText(P);$('#u2').textContent=U(P.t);$('#in2').value='';$('#fb2').textContent='';$('#fb2').className='fb';paint()}
-function paint(){gw.querySelectorAll('.cell').forEach(el=>{el.className='cell';el.querySelector('.val').textContent=''});
- if(!P){ov.innerHTML='';$('#steps').innerHTML='';return}
- if(P.s){const e=cellEl(P.s);e.classList.add('q');e.querySelector('.val').textContent=P.v?fmt(P.v):''}
- if(!P.t){ov.innerHTML='';$('#steps').innerHTML='<li class="sol">請再點一格當答案。</li>';return}
- const te=cellEl(P.t);te.classList.add('a');
- let f=P.v;const vals=[f];P.st.forEach(x=>{f=ap(f,x);vals.push(f)});
- P.st.slice(0,shown).forEach((x,i)=>{const e=cellEl(x.b);if(i<P.st.length-1)e.classList.add('via');e.querySelector('.val').textContent=fmt(vals[i+1])});
- if(shown<P.st.length)te.querySelector('.val').textContent='?';
- $('#steps').innerHTML=P.st.map((x,i)=>{if(i>=shown)return'';const A=U(x.a),B=U(x.b);
-  const why=x.d==='h'?(x.op==='×'?'長度單位變小，數字變大':'長度單位變大，數字變小'):(x.op==='÷'?`時間從 1 ${TIME[x.a[0]].z}變成 1 ${TIME[x.b[0]].z}，走的距離變少`:`時間從 1 ${TIME[x.a[0]].z}變成 1 ${TIME[x.b[0]].z}，走的距離變多`);
-  return`<li class="${x.d}"><b>第 ${i+1} 步　${x.d==='h'?'左右':'上下'}</b>　${A} → ${B}　<b>${x.op}${x.k}</b><br><span class="num">${fmt(vals[i])} ${x.op} ${x.k} ＝ ${fmt(vals[i+1])}</span><small>${why}</small></li>`}).join('')
-  +(P.st.length&&shown>=P.st.length?`<li class="sol" style="border-color:var(--a)">${qText(P,fmt(vals.at(-1)))}</li>`:'')
-  +(!P.st.length?'<li class="sol">題目和答案是同一格，不用換算。</li>':'');
+/* the student walks the table: click the next cell (right or down), read the hint, type the value */
+const stepOf=(a,b)=>b[0]===a[0]?{d:'h',a,b,op:'×',k:b[1]===1?1000:100}:{d:'v',a,b,op:'÷',k:60};
+const same=(x,y)=>x&&y&&x[0]===y[0]&&x[1]===y[1];
+const hint=(t,c='')=>{const h=$('#hint2');h.className='hint2 '+c;h.textContent=t};
+function startWalk(){P.walk=[];P.cur=P.s;P.curV=P.v;P.pend=null;P.fin=same(P.s,P.t)}
+function cands(){if(!P||!P.t||P.fin||P.pend)return[];const[r,c]=P.cur,o=[];if(c<P.t[1])o.push([r,c+1]);if(r<P.t[0])o.push([r+1,c]);return o}
+function next2(){P=genConv(ty2);done2=false;startWalk();$('#q2').textContent=P.ctx+'\n'+qText(P);$('#u2').textContent=U(P.t);$('#in2').value='';$('#fb2').textContent='';$('#fb2').className='fb';paint()}
+function paint(){gw.querySelectorAll('.cell').forEach(el=>{el.className='cell';el.querySelector('.val').textContent='';el.querySelector('.sn')?.remove();el.querySelector('input')?.remove()});
+ if(!P||!P.s){ov.innerHTML='';hint(mode==='free'?'先點一格當題目（藍色）。':'');return}
+ const se=cellEl(P.s);se.classList.add('q');se.querySelector('.val').textContent=P.v?fmt(P.v):'';
+ if(!P.t){ov.innerHTML='';hint('再點一格當答案（橘色），要在題目格的右邊或下面。');return}
+ const te=cellEl(P.t);te.classList.add('a');if(!P.fin)te.querySelector('.val').textContent='?';
+ const num=(e,i)=>e.insertAdjacentHTML('beforeend',`<span class="sn">${i}</span>`);
+ P.walk.forEach((x,i)=>{const e=cellEl(x.b);if(!same(x.b,P.t))e.classList.add('via');e.querySelector('.val').textContent=fmt(x.v);num(e,i+1)});
+ cands().forEach(p=>cellEl(p).classList.add('can'));
+ if(P.pend){const x=P.pend,e=cellEl(x.b);e.classList.add('pend');e.querySelector('.val').textContent='';num(e,P.walk.length+1);
+  const inp=document.createElement('input');inp.inputMode='decimal';inp.autocomplete='off';inp.setAttribute('aria-label',U(x.b)+' 的數值');inp.placeholder='輸入';
+  inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();checkStep(inp)}};inp.onchange=()=>checkStep(inp);e.append(inp);
+  hint(`第 ${P.walk.length+1} 步：${U(x.a)} → ${U(x.b)}，${fmt(P.curV)} ${x.op} ${x.k} ＝ ？　${x.d==='h'?'長度單位變小，數字變大':'時間變短，走的距離變少'}。可以用右邊的計算機，算好後輸入在格子裡，按 Enter。`);
+  requestAnimationFrame(()=>inp.focus({preventScroll:true}))}
+ else if(P.fin)hint(P.walk.length?'完成了！'+qText(P,fmt(P.r)):'題目和答案是同一格，不用換算。','ok');
+ else hint(P.walk.length?`答對了！再點下一格（虛線框，往右或往下都可以）。`:'點虛線框的格子，開始換算（往右或往下都可以）。');
  drawArrows()}
+function checkStep(inp){const x=P.pend;if(!x||!inp.value.trim())return;const v=parse(inp.value),want=ap(P.curV,x);
+ if(!v||!eq(v,want)){inp.classList.remove('shake','warn');void inp.offsetWidth;inp.classList.add('shake','warn');hint(`還不對喔：${fmt(P.curV)} ${x.op} ${x.k} 再算一次（可以用計算機）。`,'bad');return}
+ P.walk.push({...x,v:want});P.cur=x.b;P.curV=want;P.pend=null;
+ if(same(x.b,P.t)){P.fin=true;if(mode==='quiz'){$('#in2').value=fmt(want);paint();$('#f2').requestSubmit();return}}
+ paint()}
 function drawArrows(){if(!P||!P.t||!gw.clientWidth){ov.innerHTML='';return}const W=gw.getBoundingClientRect();
  const R=p=>{const b=cellEl(p).getBoundingClientRect();return{l:b.left-W.left,r:b.right-W.left,t:b.top-W.top,b:b.bottom-W.top,cx:(b.left+b.right)/2-W.left,cy:(b.top+b.bottom)/2-W.top}};
  let h=`<defs><marker id="mh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--h)"/></marker><marker id="mv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--v)"/></marker></defs>`;
- P.st.slice(0,shown).forEach((x,i)=>{const A=R(x.a),B=R(x.b),col=x.d==='h'?'var(--h)':'var(--v)',lab=x.op+x.k,w=lab.length*8+12;let x1,y1,x2,y2,lx,ly;
-  if(x.d==='h'){y1=y2=A.cy;if(B.l>A.l){x1=A.r+2;x2=B.l-3}else{x1=A.l-2;x2=B.r+3}lx=(x1+x2)/2;ly=A.t-17}
-  else{x1=x2=A.cx;if(B.t>A.t){y1=A.b+2;y2=B.t-3}else{y1=A.t-2;y2=B.b+3}lx=A.cx+8+w/2;ly=(y1+y2)/2}
-  h+=`<g class="arw${i===shown-1?' new':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" marker-end="url(#${x.d==='h'?'mh':'mv'})"/><rect x="${lx-w/2}" y="${ly-12}" width="${w}" height="24" rx="12" fill="${col}"/><text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Barlow Semi Condensed,sans-serif">${lab}</text></g>`});
+ const all=P.walk.concat(P.pend?[P.pend]:[]);
+ all.forEach((x,i)=>{const A=R(x.a),B=R(x.b),col=x.d==='h'?'var(--h)':'var(--v)',lab=x.op+x.k,w=lab.length*8+12;let x1,y1,x2,y2,lx,ly;
+  if(x.d==='h'){y1=y2=A.cy;x1=A.r+2;x2=B.l-3;lx=(x1+x2)/2;ly=A.t-17}
+  else{x1=x2=A.cx;y1=A.b+2;y2=B.t-3;lx=A.cx+8+w/2;ly=(y1+y2)/2}
+  h+=`<g class="arw${i===all.length-1?' new':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" marker-end="url(#${x.d==='h'?'mh':'mv'})"/><rect x="${lx-w/2}" y="${ly-12}" width="${w}" height="24" rx="12" fill="${col}"/><text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Barlow Semi Condensed,sans-serif">${lab}</text></g>`});
  ov.innerHTML=h}
 const roGrid=new ResizeObserver(drawArrows);roGrid.observe(gw);
-$('#st1').onclick=()=>{if(P&&P.t&&shown<P.st.length){shown++;paint()}};
-$('#stA').onclick=()=>{if(P&&P.t){shown=P.st.length;paint()}};
-$('#st0').onclick=()=>{shown=0;paint()};
 $('#f2').onsubmit=e=>{e.preventDefault();const v=parse($('#in2').value),fb=$('#fb2');if(!v){fb.className='fb bad';fb.textContent='請輸入數字';return}
  const ok=eq(v,P.r);if(!done2){sc2[1]++;if(ok)sc2[0]++;done2=true}$('#sc2').textContent=`答對 ${sc2[0]} / ${sc2[1]}`;
- fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?'答對了！右邊是完整路徑。':'還不對，看看路徑一步一步算。';shown=P.st.length;paint()};
+ fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?'答對了！':'還不對，在下面的表格點格子，一步一步算算看。';
+ if(ok&&!P.fin){let f=P.curV;P.pend=null;let c=P.cur;while(!same(c,P.t)){const n=c[1]<P.t[1]?[c[0],c[1]+1]:[c[0]+1,c[1]],x=stepOf(c,n);f=ap(f,x);P.walk.push({...x,v:f});c=n}P.cur=c;P.curV=f;P.fin=true}
+ paint()};
 $('#nx2').onclick=next2;
 /* free mode */
 function freeVal(){return parse($('#fv').value)}
+function freeReset(){P={s:null,t:null,v:freeVal()||F(72),walk:[]};$('#fu').textContent='';paint()}
 $('#mode2').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('#mode2').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
  const f=mode==='free';$('#quizbox').hidden=f;$('#freebox').hidden=!f;$('#ty2').hidden=f;$('#sc2').hidden=f;gw.classList.toggle('free',f);$('#fb2').textContent='';
- if(f){P={s:[0,0],t:[2,1],v:freeVal()||F(72)};P.st=path(P.s,P.t);shown=0;$('#fu').textContent=U(P.s);paint()}else next2()};
-gw.onclick=e=>{if(mode!=='free')return;const c=e.target.closest('.cell');if(!c)return;const p=[+c.dataset.r,+c.dataset.c];
- if(P.s&&!P.t&&(p[0]<P.s[0]||p[1]<P.s[1])){const fb=$('#fb2');fb.className='fb bad';fb.textContent='目前只學往右、往下的換算，答案格要選在題目格的右邊或下面。';return}$('#fb2').textContent='';
- if(!P.s||P.t){P.s=p;P.t=null}else if(p[0]===P.s[0]&&p[1]===P.s[1])return;else P.t=p;
- P.v=freeVal()||F(1);P.st=P.t?path(P.s,P.t):[];shown=0;$('#fu').textContent=U(P.s);paint()};
-$('#fv').oninput=()=>{const v=freeVal();if(v&&P){P.v=v;paint()}};
+ if(f){P={s:[0,0],t:[2,1],v:freeVal()||F(72)};startWalk();$('#fu').textContent=U(P.s);paint()}else next2()};
+$('#frs').onclick=freeReset;
+gw.onclick=e=>{const c=e.target.closest('.cell');if(!c||e.target.closest('input')||!P)return;const p=[+c.dataset.r,+c.dataset.c];
+ if(mode==='free'&&(!P.s||!P.t)){
+  if(!P.s){P.s=p;P.v=freeVal()||F(1);$('#fu').textContent=U(p);return paint()}
+  if(same(p,P.s))return;if(p[0]<P.s[0]||p[1]<P.s[1])return hint('目前只學往右、往下的換算，答案格要選在題目格的右邊或下面。','bad');
+  P.t=p;startWalk();return paint()}
+ if(P.fin||!P.t)return;
+ if(P.pend){if(same(p,P.pend.b))return;return hint('先把這一格的答案算好、輸入，再點下一格。','bad')}
+ if(cands().some(q=>same(q,p))){P.pend=stepOf(P.cur,p);return paint()}
+ if(same(p,P.cur)||same(p,P.s)||P.walk.some(x=>same(x.b,p)))return;
+ hint('要點虛線框的格子：從現在這一格往右一格或往下一格。','bad')};
+$('#fv').oninput=()=>{const v=freeVal();if(v&&P&&P.s){P.v=v;if(P.t)startWalk();paint()}};
 
 /* ---------- practice sheets ---------- */
 function sheet(id,gen){const el=$(id),grid=el.querySelector('.wsg'),msg=el.querySelector('[data-msg]'),key='speed-'+id.slice(1)+'-title';let items=[];
@@ -411,7 +436,7 @@ function sheet(id,gen){const el=$(id),grid=el.querySelector('.wsg'),msg=el.query
 sheet('#sh1',()=>{const q=genQ1('all');return{q:q.q,a:q.cmp?(q.ans==='一樣'?'一樣快':q.ans+'比較快'):`${q.ans} ${q.u}`}});
 sheet('#sh2',()=>{const p=genConv('all');return{q:p.ctx+'：'+qText(p,'＿＿＿＿'),a:`${fmt(p.r)} ${U(p.t)}`}});
 /* free calculator (follows 先乘除後加減、括號先算) */
-{const C=$('#calc1'),keys=C.querySelector('.ckeys'),ex=C.querySelector('.cexp'),rs=C.querySelector('.cres');let cx='',done=false;
+['#calc1','#calc2'].forEach(id=>{const C=$(id),keys=C.querySelector('.ckeys'),ex=C.querySelector('.cexp'),rs=C.querySelector('.cres');let cx='',done=false;
  const K=['C','←','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+'];
  keys.innerHTML=K.map(k=>`<button type="button" data-k="${k}" class="${k==='C'||k==='←'?'cl':k==='='?'ceq':'+−×÷()'.includes(k)?'op':''}">${k}</button>`).join('');
  const ev=str=>{const t=str.match(/\d+(?:\.\d+)?|[+−×÷()]/g)||[];let i=0;
@@ -425,7 +450,7 @@ sheet('#sh2',()=>{const p=genConv('all');return{q:p.ctx+'：'+qText(p,'＿＿＿
   if(k==='←'){cx=cx.slice(0,-1);return show()}
   if(k==='='){try{const v=ev(cx);done=true;show('= '+(Number.isInteger(v)?v:+v.toFixed(4)))}catch(err){show(err===1?'不能除以 0':'算式不完整')}return}
   if(k==='.'&&/\d*\.\d*$/.test(cx.split(/[+−×÷()]/).pop()))return;
-  if('+−×÷'.includes(k)&&/[+−×÷]$/.test(cx))cx=cx.slice(0,-1);cx+=k;show()}}
+  if('+−×÷'.includes(k)&&/[+−×÷]$/.test(cx))cx=cx.slice(0,-1);cx+=k;show()}})
 
 /* ---------- part 3: mixed practice ---------- */
 const mulF=(a,b)=>F(a.n*b.n,a.d*b.d),divF=(a,b)=>F(a.n*b.d,a.d*b.n);
