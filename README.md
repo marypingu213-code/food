@@ -16,4 +16,5 @@
 | 寶石鑑定室～西拉雅國家風景區官田遊客中心 | https://marypingu213-code.github.io/siraya-nsa-trip/ |
 | 校外教學數學遊戲（遊覽車座位、電梯分批） | https://marypingu213-code.github.io/classroom-trip-math-game/ |
 | 作文小幫手：那次，我流下眼淚 | https://marypingu213-code.github.io/essay-tears/ |
+| 屋樹人社會技巧課（特教社會技巧互動教材） | `htp-social-skills/index.html` |
 | 快樂語詞遊樂園 | https://github.com/marypingu213-code/happy-ch |
