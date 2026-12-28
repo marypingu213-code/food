@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>GPS 路段里程查詢</title>
+<meta name="claude:search" content="把 GPS 經緯度轉成高速公路公里數或平面道路路名的查詢工具。貼上座標、選行車紀錄器截圖或使用手機定位，就會顯示國道里程牌、附近路段和 Google 地圖連結。畫面上方是一面綠色里程牌。Taiwan freeway milepost and road lookup from GPS coordinates.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111614);--ink:light-dark(#13201a,#eaf2ed);--mute:light-dark(#54645c,#a3b3aa);--line:light-dark(#8fa097,#56665d);--soft:light-dark(#eef3f0,#1c2521);--sign:#00704a;--go:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:20px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 32px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:26px;line-height:1.2;margin:0;grid-column:1/-1}
+a{color:inherit}p{margin:0}.hint{color:var(--mute);font-size:14px}
+.col{display:grid;gap:14px}
+.sign{background:var(--sign);color:#fff;border-radius:14px;padding:22px 20px;outline:3px solid #fff;outline-offset:-9px;text-align:center;display:grid;gap:4px;min-height:230px;align-content:center}
+.sign.flat{background:#1d4f9c}.sign.none{background:#4c5752}
+.sign b{font-size:26px;line-height:1.25;overflow-wrap:anywhere}
+.sign strong{font-size:clamp(46px,13vw,76px);line-height:1.05;font-variant-numeric:tabular-nums}
+.sign strong small{font-size:.4em;margin-left:.15em}
+.sign span{font-size:16px}
+label{font-weight:600;font-size:15px}
+input,button,.btn{font:inherit;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
+input[type=text]{width:100%;font-size:18px}
+button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+button:hover,.btn:hover{background:var(--soft)}
+.go{background:var(--go);border-color:var(--go);color:#201900}.go:hover{background:#ffdf73}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+.seg{display:flex}.seg button{flex:1;border-radius:0;margin-left:-1px;padding-inline:4px}
+.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
+[aria-pressed=true],[aria-pressed=true]:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid #e09a00;outline-offset:2px}
+dl{margin:0;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px 10px}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+iframe{width:100%;height:340px;border:0;border-radius:10px;background:var(--soft)}
+#msg:empty{display:none}#notes{grid-column:1/-1}
+</style>
+</head>
+<body>
+<main>
+<h1>GPS 路段里程查詢</h1>
+<div class="col">
+  <form id="form" class="col">
+    <label for="q">GPS 座標</label>
+    <input id="q" type="text" autocomplete="off" placeholder="N23.35093,E120.32753">
+    <div class="row"><button class="go" type="submit">查詢</button><button type="button" id="paste">貼上並查詢</button></div>
+  </form>
+  <div class="row"><button type="button" id="here">目前位置</button><button type="button" id="track" aria-pressed="false">行車連續定位</button><button type="button" id="pic">讀取截圖座標</button></div>
+  <input id="file" type="file" accept="image/*" hidden>
+  <div class="seg" role="group" aria-label="道路類型" id="mode"><button type="button" data-m="auto">自動判斷</button><button type="button" data-m="h">高速公路</button><button type="button" data-m="f">平面道路</button></div>
+  <p id="msg" class="hint" role="status"></p>
+</div>
+<div class="col">
+  <div class="sign none" id="sign" aria-live="polite"><b id="road"></b><strong id="km"></strong><span id="sub"></span></div>
+  <dl id="info"></dl>
+  <div class="row"><a class="btn go" id="gmap" target="_blank" rel="noopener">開啟 Google 地圖</a><button type="button" id="copy">複製結果</button></div>
+  <iframe id="map" title="Google 地圖" loading="lazy" referrerpolicy="no-referrer"></iframe>
+</div>
+<div class="col" id="notes">
+  <p class="hint">行駛中請由乘客操作。里程由最近的官方里程樁推算，手機定位本身可能有數公尺到數十公尺誤差。平面道路顯示路名與行政區，不含省道里程。高速公路與平面道路並行或上下重疊時，請自行選擇道路類型。</p>
+  <p class="hint">里程資料：<a href="https://data.gov.tw/dataset/95016">交通部高速公路局國道百公尺里程樁</a>（112 年）。路名：© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者。</p>
+</div>
+</main>
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.PI/180;
+const say=t=>$('msg').textContent=t;
+let mode='auto',cur=null,addr=null,seq=0,watch=null,prev=null,heading=null;
+try{mode=localStorage.mpMode||'auto'}catch{}
+
+// 接受 N23.35093,E120.32753、23.35093 120.32753、度分秒、Google 地圖網址
+function parse(s){
+  s=s.normalize('NFKC').replace(/[北]緯?/g,'N').replace(/[東]經?/g,'E');
+  const ok=(a,b)=>{if(a>90&&b<=90)[a,b]=[b,a];return a>=20&&a<=27&&b>=117&&b<=123?{lat:a,lng:b}:null};
+  const dms=[...s.matchAll(/(\d{1,3})\s*[°º度]\s*(\d{1,2}(?:\.\d+)?)\s*['′’分]\s*(?:(\d{1,2}(?:\.\d+)?)\s*(?:"|″|”|''|秒))?/g)].map(m=>+m[1]+m[2]/60+(m[3]||0)/3600);
+  if(dms.length>1)return ok(dms[0],dms[1]);
+  const pin=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+  if(pin)return ok(+pin[1],+pin[2]);
+  const n=(s.match(/\d{2,3}\.\d{2,}/g)||[]).map(Number);
+  for(let i=0;i+1<n.length;i++){const r=ok(n[i],n[i+1]);if(r)return r}
+  return null;
+}
+const dist=(a,b)=>Math.hypot((b.lat-a.lat)*110850,(b.lng-a.lng)*111320*Math.cos(a.lat*R));
+
+// 投影到相鄰里程樁連線，內插里程
+function nearest(pt){
+  const kx=111320*Math.cos(pt.lat*R),ky=110850,best=new Map();
+  for(const r of window.POSTS||[]){
+    const p=r.p;
+    for(let i=0;i<p.length;i++){
+      const a=p[i],ax=(a[2]-pt.lng)*kx,ay=(a[1]-pt.lat)*ky;
+      if(Math.abs(ax)>1500||Math.abs(ay)>1500)continue;
+      let m=a[0],d=Math.hypot(ax,ay),brg=null;
+      const b=p[i+1];
+      if(b&&b[0]-a[0]<=.35){
+        const dx=(b[2]-a[2])*kx,dy=(b[1]-a[1])*ky,L=dx*dx+dy*dy;
+        if(L&&L<((b[0]-a[0])*1600+60)**2){
+          const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)),e=Math.hypot(ax+t*dx,ay+t*dy);
+          m=a[0]+t*(b[0]-a[0]);d=e;brg=Math.atan2(dx,dy)/R;
+        }
+      }
+      const o=best.get(r.n);
+      if(!o||d<o.d)best.set(r.n,{n:r.n,km:m,d,brg});
+    }
+  }
+  return [...best.values()].sort((a,b)=>a.d-b.d);
+}
+const fmt=k=>{const m=Math.round(k*1000);return `${Math.floor(m/1000)}K+${String(m%1000).padStart(3,'0')}`};
+// 行進方位與里程遞增方向比較
+function toward(h){
+  if(heading==null||h.brg==null)return'';
+  const c=Math.cos((heading-h.brg)*R);
+  if(Math.abs(c)<.5)return'';
+  const ns=/國道[135]號/.test(h.n),ew=/國道(2|4|6|8|10)號/.test(h.n);
+  return ns?(c>0?'南下':'北上'):ew?(c>0?'東向':'西向'):'';
+}
+function draw(){
+  if(!cur)return;
+  const hs=nearest(cur),h=hs[0];
+  const type=mode==='auto'?(h&&h.d<=45?'h':'f'):mode;
+  const s=$('sign');let road,km='',sub='';
+  if(type==='h'){
+    if(h&&h.d<=800){road=[h.n,toward(h)].filter(Boolean).join(' ');km=h.km.toFixed(1);sub=`${fmt(h.km)}　距路線中心 ${Math.round(h.d)} 公尺`;s.className='sign'}
+    else{road='附近沒有國道';sub='可改用「平面道路」';s.className='sign none'}
+  }else{
+    s.className='sign flat';
+    road=addr?.road||(addr==null?'查詢路名中…':'查不到路名');
+    sub=addr?.area||'';
+  }
+  $('road').textContent=road;
+  $('km').textContent=km;if(km){const u=document.createElement('small');u.textContent='公里';$('km').append(u)}
+  $('sub').textContent=sub;
+  const c=`${cur.lat.toFixed(5)},${cur.lng.toFixed(5)}`,rows=[['座標',c]];
+  if(addr?.area)rows.push(['行政區',addr.area]);
+  if(type==='h'&&addr?.road)rows.push(['地圖路名',addr.road]);
+  if(type==='f'&&h&&h.d<=800)rows.push(['最近國道',`${h.n} ${fmt(h.km)}，距離約 ${Math.round(h.d)} 公尺`]);
+  if(type==='h'&&hs[1]&&hs[1].d<=300)rows.push(['另一條國道',`${hs[1].n} ${fmt(hs[1].km)}，距離約 ${Math.round(hs[1].d)} 公尺`]);
+  if(cur.acc)rows.push(['定位誤差',`約 ${Math.round(cur.acc)} 公尺`]);
+  $('info').replaceChildren(...rows.flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));
+  $('gmap').href=`https://www.google.com/maps/search/?api=1&query=${c}`;
+  cur.text=[road,km&&fmt(h.km),addr?.area,c,$('gmap').href].filter(Boolean).join('\n');
+}
+// 路名：OpenStreetMap Nominatim（使用規範為每秒最多一次）
+let last={t:0,pt:null};
+async function lookup(pt,live){
+  if(live&&last.pt&&(Date.now()-last.t<10000||dist(last.pt,pt)<80))return;
+  const id=++seq;last={t:Date.now(),pt};
+  let r;
+  try{
+    const f=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=zh-TW&lat=${pt.lat.toFixed(6)}&lon=${pt.lng.toFixed(6)}`);
+    if(!f.ok)throw 0;
+    const j=await f.json(),a=j.address||{};
+    const all=(...k)=>k.map(x=>a[x]).filter(Boolean),A=all('county','city','state').find(x=>/[縣市]$/.test(x))||'';
+    const B=all('city','town','city_district','municipality','suburb','village').find(x=>x!==A&&/[區鄉鎮市]$/.test(x))||'',C=all('suburb','village','neighbourhood','quarter','hamlet').find(x=>/[里村]$/.test(x))||'';
+    r={road:a.road||a.pedestrian||a.footway||'',area:A+B+C};
+  }catch{r={road:'',area:''};if(id===seq)say('路名服務目前連不上，里程與 Google 地圖仍可使用。')}
+  if(id===seq){addr=r;draw()}
+}
+function show(pt,live){
+  if(live&&prev&&dist(prev,pt)>25){heading=Math.atan2((pt.lng-prev.lng)*Math.cos(pt.lat*R),pt.lat-prev.lat)/R;prev=pt}
+  else if(live)prev??=pt;
+  else{prev=null;heading=null}
+  if(pt.head!=null&&pt.speed>2)heading=pt.head;
+  cur=pt;if(!live)addr=null;
+  draw();
+  if(!live||!show.map||dist(show.map,pt)>1000){show.map=pt;$('map').src=`https://maps.google.com/maps?q=${pt.lat},${pt.lng}&z=16&hl=zh-TW&output=embed`}
+  lookup(pt,live);
+}
+function run(t){
+  const p=parse(t);
+  if(!p)return say('看不出座標，請輸入像 N23.35093,E120.32753 的臺灣座標。');
+  stop();say('');$('q').value=`N${p.lat},E${p.lng}`;show(p);
+}
+const fromGeo=g=>({lat:g.coords.latitude,lng:g.coords.longitude,acc:g.coords.accuracy,head:Number.isFinite(g.coords.heading)?g.coords.heading:null,speed:g.coords.speed||0});
+const fail=e=>{stop();say(e.code===1?'瀏覽器沒有定位權限，請在網站設定中允許「位置」。':'目前收不到定位，請到空曠處再試。')};
+const opt={enableHighAccuracy:true,timeout:20000,maximumAge:1000};
+let lock=null;
+function stop(){if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;lock?.release();lock=null}$('track').setAttribute('aria-pressed','false');$('track').textContent='行車連續定位'}
+$('form').onsubmit=e=>{e.preventDefault();run($('q').value)};
+$('paste').onclick=async()=>{try{run(await navigator.clipboard.readText())}catch{say('無法讀取剪貼簿，請在欄位內長按貼上。');$('q').focus()}};
+$('here').onclick=()=>{if(!navigator.geolocation)return say('這個瀏覽器不支援定位。');stop();say('定位中…');navigator.geolocation.getCurrentPosition(g=>{const p=fromGeo(g);say('');$('q').value=`N${p.lat.toFixed(5)},E${p.lng.toFixed(5)}`;show(p)},fail,opt)};
+$('track').onclick=async()=>{
+  if(watch!=null){stop();return say('已停止連續定位。')}
+  if(!navigator.geolocation)return say('這個瀏覽器不支援定位。');
+  prev=null;heading=null;addr=null;last={t:0,pt:null};say('定位中…');
+  $('track').setAttribute('aria-pressed','true');$('track').textContent='停止定位';
+  watch=navigator.geolocation.watchPosition(g=>{say('連續定位中，移動後會自動更新。');show(fromGeo(g),true)},e=>{if(e.code===1)fail(e);else say('暫時收不到定位，等待訊號中…')},opt);
+  try{const l=await navigator.wakeLock.request('screen');if(watch!=null)lock=l;else l.release()}catch{}
+};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;try{localStorage.mpMode=mode}catch{}marks();draw()};
+const marks=()=>$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cur.text);say('已複製。')}catch{say('無法複製，請長按選取文字。')}};
+
+// 截圖辨識：照片只在裝置上處理
+let tess;
+const lib=()=>tess??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>{tess=null;s.remove();no()};document.head.append(s)});
+const fixText=t=>t.replace(/(\d)\s*[.,·]\s*(?=\d{4,})/g,'$1.').replace(/(\d)[oO]/g,'$10');
+async function prep(f,inv){
+  const b=await createImageBitmap(f),k=Math.max(1,Math.min(6,b.width<700?1400/b.width:2,4000/b.width)),c=document.createElement('canvas'),pad=30;
+  c.width=b.width*k+pad*2;c.height=b.height*k+pad*2;
+  const x=c.getContext('2d');x.fillStyle=inv?'#000':'#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,pad,pad,b.width*k,b.height*k);
+  const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){let v=(a[i]*3+a[i+1]*6+a[i+2])/10;if(inv)v=v>170?0:255;a[i]=a[i+1]=a[i+2]=v}
+  x.putImageData(d,0,0);return c;
+}
+$('pic').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(f)read(f);
+};
+async function read(f){
+  say('載入辨識工具…');let w;
+  try{
+    await lib();w=await new Promise((ok,no)=>{setTimeout(no,60000);Tesseract.createWorker('eng',1,{errorHandler:no}).then(ok,no)});
+    for(const inv of [true,false]){
+      say('辨識中…');
+      const {data}=await w.recognize(await prep(f,inv)),t=fixText(data.text);
+      if(parse(t)){run(t);say('已從圖片讀出座標，請核對欄位中的數字。');return}
+    }
+    say('圖片裡讀不到座標，請裁切到只剩座標那一行，或直接輸入。');
+  }catch{say('辨識工具載入失敗，請確認網路，或直接輸入座標。')}
+  finally{w?.terminate()}
+}
+document.addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();read(f)}});
+
+marks();
+run(new URLSearchParams(location.search).get('q')||'N23.35093,E120.32753');
+}
+</script>
+</body>
+</html>
