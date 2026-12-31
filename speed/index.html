@@ -144,7 +144,7 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
  <div class="wrap">
   <h1>速度與單位換算</h1>
   <p>六年級數學：先懂「速度＝距離÷時間」，再學時速、分速、秒速的換算。</p>
-  <nav class="tabs"><a href="#concept" id="t1">第一部分　速度的概念與測驗</a><a href="#convert" id="t2">第二部分　速度單位換算</a><a href="#practice" id="t3">第三部分　綜合練習</a></nav>
+  <nav class="tabs"><a href="#concept" id="t1">第一部分　速度的概念與測驗</a><a href="#convert" id="t2">第二部分　速度單位換算</a><a href="#practice" id="t3">第三部分　綜合練習</a><a href="#ws" id="t4">學習單</a></nav>
  </div>
 </header>
 
@@ -259,6 +259,7 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
   <div class="plist" id="plist"></div>
  </div></div>
 </section>
+<section id="p4" hidden><div class="band"><div class="wrap"><div id="ws-mount"></div></div></div></section>
 </main>
 
 <script>
@@ -284,7 +285,7 @@ const LEN=[{u:'km',z:'公里'},{u:'m',z:'公尺'},{u:'cm',z:'公分'}];
 const TIME=[{u:'hr',z:'小時',sp:'時速'},{u:'min',z:'分鐘',sp:'分速'},{u:'s',z:'秒',sp:'秒速'}];
 
 /* ---------- tabs ---------- */
-function route(){const h=location.hash,k=h==='#convert'?2:h==='#practice'?3:1;[1,2,3].forEach(i=>{$('#p'+i).hidden=i!==k;$('#t'+i).setAttribute('aria-current',i===k)});if(k===2)drawArrows();if(k===1)road()}
+function route(){const h=location.hash,k=h==='#convert'?2:h==='#practice'?3:h==='#ws'?4:1;[1,2,3,4].forEach(i=>{$('#p'+i).hidden=i!==k;$('#t'+i).setAttribute('aria-current',i===k)});if(k===2)drawArrows();if(k===1)road()}
 addEventListener('hashchange',route);
 
 /* ---------- part 1: road ---------- */
@@ -506,6 +507,37 @@ $('#grade3').onclick=()=>{let r=0,n=0;$('#plist').querySelectorAll('.pc').forEac
 $('#new3').onclick=make3;
 make3();next1();next2();route();
 }
+</script>
+<script src="../shared/worksheet.js"></script>
+<script>
+/* ---------- 學習單：速度 ---------- */
+(function(){
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
+const T='font-family="Noto Sans TC,sans-serif" font-weight="700"';
+const CTX=[['🚶','小明走路',['公尺','分鐘'],[50,60,70,80],[5,8,10,12,15,20]],['🚲','小華騎腳踏車',['公尺','分鐘'],[150,200,250,300],[4,5,6,10,12]],['🚗','爸爸開車',['公里','小時'],[40,50,60,70,80,90],[2,3,4,5]],['🚄','高鐵',['公里','小時'],[200,240,250,300],[2,3]],['🚌','公車',['公里','小時'],[30,36,40,45],[2,3,4]],['🏃','小美跑步',['公尺','秒'],[4,5,6,8],[10,12,15,20,25]]];
+const SP={'分鐘':'分速','小時':'時速','秒':'秒速'};
+function road(ic,dist,time){return`<svg class="wfig" viewBox="0 0 300 92" style="width:70mm;flex:none"><rect x="6" y="40" width="288" height="18" rx="4" fill="#3b4148"/><line x1="14" y1="49" x2="286" y2="49" stroke="#ffc928" stroke-width="2" stroke-dasharray="10 8"/>
+ <text x="22" y="36" font-size="26">${ic}</text><text x="270" y="36" font-size="22">🏁</text>
+ <path d="M14 70 h272 M14 64 v12 M286 64 v12" stroke="#1f5fd6" stroke-width="2.5" fill="none"/><text x="150" y="88" text-anchor="middle" font-size="15" fill="#1f5fd6" ${T}>距離：${dist}</text>
+ <text x="150" y="20" text-anchor="middle" font-size="15" fill="#e2580b" ${T}>⏱ 時間：${time}</text></svg>`}
+const fig=(svg,txt)=>`<div class="dws-fig" style="flex-direction:column;align-items:flex-start">${svg}<div>${txt}</div></div>`;
+const one=()=>{const[ic,who,[du,tu],vs,ts]=pk(CTX),v=pk(vs),t=pk(ts);return{ic,who,du,tu,v,t,d:v*t}};
+DMWorksheet({mount:document.getElementById('ws-mount'),key:'speed',accent:'#00704a',
+ title:'○○國小　○年○班　速度與單位換算　學習單',
+ intro:'題目有生活情境和路線圖，學生可以在圖上寫數字。按「換一張」換新題目，按「列印」用 A4 紙印出來。',
+ memo:'速度 ＝ 距離 ÷ 時間　　距離 ＝ 速度 × 時間　　時間 ＝ 距離 ÷ 速度<br>1 公里 ＝ 1000 公尺　　1 小時 ＝ 60 分鐘　　1 分鐘 ＝ 60 秒',
+ types:{
+  v:{label:'求速度',gen(){const q=one();return{html:fig(road(q.ic,`${q.d} ${q.du}`,`${q.t} ${q.tu}`),`${q.who} ${q.t} ${q.tu}走了 ${q.d} ${q.du}。<br>${SP[q.tu]}是多少${q.du}？`)}}},
+  d:{label:'求距離',gen(){const q=one();return{html:fig(road(q.ic,`？ ${q.du}`,`${q.t} ${q.tu}`),`${q.who}的${SP[q.tu]}是 ${q.v} ${q.du}，走了 ${q.t} ${q.tu}。<br>一共走了多少${q.du}？`)}}},
+  t:{label:'求時間',gen(){const q=one();return{html:fig(road(q.ic,`${q.d} ${q.du}`,`？ ${q.tu}`),`${q.who}的${SP[q.tu]}是 ${q.v} ${q.du}，要走 ${q.d} ${q.du}。<br>需要多少${q.tu}？`)}}},
+  conv:{label:'單位換算',gen(){const B='<span class="dws-bl">　　</span>';const k=ri(0,3);let t;
+   if(k===0){const x=pk([6,12,18,24,30,36,48,60,72,90,120]);t=`時速 ${x} 公里<br>＝ 時速 ${B} 公尺<br>＝ 分速 ${B} 公尺`}
+   else if(k===1){const x=pk([60,120,180,240,300,360,600,900]);t=`分速 ${x} 公尺<br>＝ 秒速 ${B} 公尺`}
+   else if(k===2){const x=pk([2,3,4,5,6,8,10,15]);t=`秒速 ${x} 公尺<br>＝ 分速 ${B} 公尺`}
+   else{const x=pk([50,100,150,200,250,500,1000]);t=`分速 ${x} 公尺<br>＝ 時速 ${B} 公尺<br>＝ 時速 ${B} 公里`}
+   return{html:`<div style="font-size:1.15em;line-height:2.2">${t}</div><div style="font-size:.85em;color:#555">提示：時速 → 分速 ÷ 60，分速 → 秒速 ÷ 60；反過來 × 60</div>`,lines:['算式']}}}
+ }});
+})();
 </script>
 </body>
 </html>
