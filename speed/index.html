@@ -525,17 +525,18 @@ const one=()=>{const[ic,who,[du,tu],vs,ts]=pk(CTX),v=pk(vs),t=pk(ts);return{ic,w
 DMWorksheet({mount:document.getElementById('ws-mount'),key:'speed',accent:'#00704a',
  title:'○○國小　○年○班　速度與單位換算　學習單',
  intro:'題目有生活情境和路線圖，學生可以在圖上寫數字。按「換一張」換新題目，按「列印」用 A4 紙印出來。',
- memo:'速度 ＝ 距離 ÷ 時間　　距離 ＝ 速度 × 時間　　時間 ＝ 距離 ÷ 速度<br>1 公里 ＝ 1<span class="dws-z">000</span> 公尺　　1 小時 ＝ 60 分鐘　　1 分鐘 ＝ 60 秒',
+ memo:'速度 ＝ 距離 ÷ 時間　　距離 ＝ 速度 × 時間　　時間 ＝ 距離 ÷ 速度<br>1 公里 ＝ 1<span class="dws-z">000</span> 公尺　　1 小時 ＝ 60 分鐘　　1 分鐘 ＝ 60 秒<br>時速 <span class="dws-z">÷ 60</span> → 分速 <span class="dws-z">÷ 60</span> → 秒速（反過來 × 60）',
  types:{
   v:{label:'求速度',gen(){const q=one();return{html:fig(road(q.ic,`${q.d} ${q.du}`,`${q.t} ${q.tu}`),`${q.who} ${q.t} ${q.tu}走了 ${q.d} ${q.du}。<br>${SP[q.tu]}是多少${q.du}？`)}}},
   d:{label:'求距離',gen(){const q=one();return{html:fig(road(q.ic,`？ ${q.du}`,`${q.t} ${q.tu}`),`${q.who}的${SP[q.tu]}是 ${q.v} ${q.du}，走了 ${q.t} ${q.tu}。<br>一共走了多少${q.du}？`)}}},
   t:{label:'求時間',gen(){const q=one();return{html:fig(road(q.ic,`${q.d} ${q.du}`,`？ ${q.tu}`),`${q.who}的${SP[q.tu]}是 ${q.v} ${q.du}，要走 ${q.d} ${q.du}。<br>需要多少${q.tu}？`)}}},
-  conv:{label:'單位換算',gen(){const B='<span class="dws-bl">　　</span>';const k=ri(0,3);let t;
-   if(k===0){const x=pk([6,12,18,24,30,36,48,60,72,90,120]);t=`時速 ${x} 公里<br>＝ 時速 ${B} 公尺<br>＝ 分速 ${B} 公尺`}
-   else if(k===1){const x=pk([60,120,180,240,300,360,600,900]);t=`分速 ${x} 公尺<br>＝ 秒速 ${B} 公尺`}
-   else if(k===2){const x=pk([2,3,4,5,6,8,10,15]);t=`秒速 ${x} 公尺<br>＝ 分速 ${B} 公尺`}
-   else{const x=pk([50,100,150,200,250,500,1000]);t=`分速 ${x} 公尺<br>＝ 時速 ${B} 公尺<br>＝ 時速 ${B} 公里`}
-   return{html:`<div style="font-size:1.15em;line-height:2.2">${t}</div><div style="font-size:.85em;color:#555">提示：時速 → 分速 ÷ 60，分速 → 秒速 ÷ 60；反過來 × 60${t.includes('公里')?'<br>公里 → 公尺 × 1<span class="dws-z">000</span>（加 3 個 0）；公尺 → 公里 ÷ 1<span class="dws-z">000</span>':''}</div>`,lines:['算式']}}}
+  conv:{label:'單位換算',gen(){const B='<span class="dws-bl">　　</span>';const k=ri(0,4);let t,h;const Z='1<span class="dws-z">000</span>',S=(n,a)=>`<b style="color:#00704a">第${n}步</b> ${a}`;
+   if(k===0){const x=pk([6,12,18,24,30,36,48,60,72,90,120]);t=`時速 ${x} 公里<br>＝ 時速 ${B} 公尺<br>＝ 分速 ${B} 公尺`;h=[S('一','公里 → 公尺：× '+Z),S('二','時速 → 分速：÷ 60')]}
+   else if(k===1){const x=pk([60,120,180,240,300,360,600,900]);t=`分速 ${x} 公尺<br>＝ 秒速 ${B} 公尺`;h=['分速 → 秒速：÷ 60']}
+   else if(k===2){const x=pk([2,3,4,5,6,8,10,15]);t=`秒速 ${x} 公尺<br>＝ 分速 ${B} 公尺`;h=['秒速 → 分速：× 60']}
+   else if(k===3){const x=pk([50,100,150,200,250,500,1000]);t=`分速 ${x} 公尺<br>＝ 時速 ${B} 公尺<br>＝ 時速 ${B} 公里`;h=[S('一','分速 → 時速：× 60'),S('二','公尺 → 公里：÷ '+Z)]}
+   else{const x=pk([3600,7200,10800,14400,18000,36000]);t=`時速 ${x} 公尺<br>＝ 分速 ${B} 公尺<br>＝ 秒速 ${B} 公尺`;h=[S('一','時速 → 分速：÷ 60'),S('二','分速 → 秒速：÷ 60')]}
+   return{html:`<div style="font-size:1.15em;line-height:2.2">${t}</div><div style="font-size:.88em;color:#444;line-height:1.7">提示：${h.join('<br>　　　')}</div>`,lines:['算式']}}}
  }});
 })();
 </script>
