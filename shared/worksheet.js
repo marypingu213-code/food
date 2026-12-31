@@ -14,6 +14,7 @@ const CSS=`
 .dws-title{font-size:22px;font-weight:800;padding:6px 10px;border:2px dashed #cfd8dc;border-radius:10px;outline:none}
 .dws-title:focus{border-color:var(--dws-a)}
 .dws-hint{margin:4px 0 0;font-size:13px;color:#667}
+.dws-z{text-decoration:underline;text-decoration-color:#e0303a;text-decoration-thickness:2.5px;text-underline-offset:4px}
 .dws-name{text-align:right;font-weight:700;font-size:17px;margin:8px 0 6px}
 .dws-name span{display:inline-block;width:190px;border-bottom:1.5px solid #333;margin-left:4px}
 .dws-memo{overflow-x:auto;border:2px solid var(--dws-a);border-radius:10px;padding:6px 12px;margin:0 0 8px;font-weight:700;font-size:16px;line-height:1.7}
