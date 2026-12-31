@@ -532,7 +532,7 @@ const one=()=>{const[ic,who,[du,tu],vs,ts]=pk(CTX),v=pk(vs),t=pk(ts);return{ic,w
 DMWorksheet({mount:document.getElementById('ws-mount'),key:'speed',accent:'#00704a',
  title:'○○國小　○年○班　速度與單位換算　學習單',
  intro:'題目有生活情境和路線圖，學生可以在圖上寫數字。按「換一張」換新題目，按「列印」用 A4 紙印出來。',
- memo:'速度 ＝ 距離 ÷ 時間　　距離 ＝ 速度 × 時間　　時間 ＝ 距離 ÷ 速度<br>1 公里 ＝ 1<span class="dws-z">000</span> 公尺　　1 小時 ＝ 60 分鐘　　1 分鐘 ＝ 60 秒<br>時速 <span class="dws-z">÷ 60</span> → 分速 <span class="dws-z">÷ 60</span> → 秒速（反過來 × 60）',
+ memo:m=>m==='conv'?'':'速度 ＝ 距離 ÷ 時間　　距離 ＝ 速度 × 時間　　時間 ＝ 距離 ÷ 速度',
  types:{
   v:{label:'求速度',gen(){const q=one();return{html:fig(road(q.ic,`${q.d} ${q.du}`,`${q.t} ${q.tu}`),`${q.who} ${q.t} ${q.tu}走了 ${q.d} ${q.du}。<br>${SP[q.tu]}是多少${q.du}？`)}}},
   d:{label:'求距離',gen(){const q=one();return{html:fig(road(q.ic,`？ ${q.du}`,`${q.t} ${q.tu}`),`${q.who}的${SP[q.tu]}是 ${q.v} ${q.du}，走了 ${q.t} ${q.tu}。<br>一共走了多少${q.du}？`)}}},

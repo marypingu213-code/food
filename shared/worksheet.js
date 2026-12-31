@@ -1,5 +1,5 @@
 /* 共用學習單：可換題、可改標題、A4 列印。
-   用法：DMWorksheet({mount, key, title, intro, accent, memo, types:{k:{label, gen:()=>({html, wide, lines})}}, slots})
+   用法：DMWorksheet({mount, key, title, intro, accent, memo（字串，或依模式回傳字串的函式）, types:{k:{label, gen:()=>({html, wide, lines})}}, slots})
    gen() 回傳一題：html（題目，可含 SVG），wide（佔整列），lines（題目下方的作答線，預設 ['算式','答']）。 */
 (function(){
 const CSS=`
@@ -17,6 +17,7 @@ const CSS=`
 .dws-z{text-decoration:underline;text-decoration-color:#e0303a;text-decoration-thickness:2.5px;text-underline-offset:4px}
 .dws-name{text-align:right;font-weight:700;font-size:17px;margin:8px 0 6px}
 .dws-name span{display:inline-block;width:190px;border-bottom:1.5px solid #333;margin-left:4px}
+.dws-memo[hidden]{display:none!important}
 .dws-memo{overflow-x:auto;border:2px solid var(--dws-a);border-radius:10px;padding:6px 12px;margin:0 0 8px;font-weight:700;font-size:16px;line-height:1.7}
 .dws-sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px dotted #999}
 .dws-cell{position:relative;border-bottom:1px dotted #999;border-right:1px dotted #999;padding:10px 12px 12px 46px;min-height:230px;display:flex;flex-direction:column;gap:6px;break-inside:avoid}
@@ -58,20 +59,21 @@ window.DMWorksheet=function(o){
   <div class="dws-bar"><button type="button" class="dws-pri dws-new">換一張</button><button type="button" class="dws-print">列印</button></div></div>
   <div class="dws-paper"><div class="dws-title" contenteditable="true" spellcheck="false" aria-label="學習單標題（可修改）"></div>
   <p class="dws-hint">點上面的標題，可以直接輸入學校和班級。列印時會印在 A4 紙的最上方。</p>
-  <div class="dws-name">姓名：<span></span></div>${o.memo?`<div class="dws-memo">${o.memo}</div>`:''}<div class="dws-sheet"></div></div>`;
+  <div class="dws-name">姓名：<span></span></div><div class="dws-memo"></div><div class="dws-sheet"></div></div>`;
  const q=s=>host.querySelector(s),sheet=q('.dws-sheet'),tt=q('.dws-title'),LS='dws-title-'+o.key;
  tt.textContent=(()=>{try{return localStorage.getItem(LS)}catch{return null}})()||o.title;
  tt.addEventListener('input',()=>{try{localStorage.setItem(LS,tt.textContent)}catch{}});
  tt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tt.blur()}});
- function build(){const list=[];let used=0,guard=0,last=null;
+ const memoFor=()=>typeof o.memo==='function'?o.memo(mode):o.memo;
+ function build(){const mm=q('.dws-memo'),mv=memoFor();mm.innerHTML=mv||'';mm.hidden=!mv;const list=[];let used=0,guard=0,last=null;
   while(used<slots&&guard++<200){let k=mode;if(mode==='mix'){const c=keys.filter(x=>x!==last||keys.length===1);k=c[Math.floor(Math.random()*c.length)]}
-   const it=o.types[k].gen();const w=it.wide?2:1;if(used%2===1&&w===2)continue;
+   const it=o.types[k].gen();if(guard<150&&list.some(x=>x.html===it.html))continue;const w=it.wide?2:1;if(used%2===1&&w===2)continue;
    if(used+w>slots)continue;list.push(it);used+=w;last=k}
   sheet.innerHTML=list.map((it,i)=>`<div class="dws-cell${it.wide?' wide':''}"><span class="dws-no">${i+1}</span><div class="dws-q">${it.html}</div>${(it.lines??['算式','答']).length?`<div class="dws-lines">${(it.lines??['算式','答']).map(l=>`<div class="dws-ln">${l}：<i></i></div>`).join('')}</div>`:''}</div>`).join('')}
  q('.dws-modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;q('.dws-modes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));build()};
  q('.dws-new').onclick=build;
  const prep=()=>{done();const p=document.createElement('div');p.id='dws-print';p.className='dws';p.style.display='none';if(o.accent)p.style.setProperty('--dws-a',o.accent);const c=q('.dws-paper').cloneNode(true);c.querySelector('.dws-hint')?.remove();c.querySelector('.dws-title').removeAttribute('contenteditable');p.appendChild(c);document.body.appendChild(p);
-  const memo=!!o.memo;p.style.setProperty('--dws-h',memo?'222mm':'236mm');document.documentElement.classList.add('dws-printing')};
+  const memo=!!memoFor();p.style.setProperty('--dws-h',memo?'222mm':'236mm');document.documentElement.classList.add('dws-printing')};
  const done=()=>{document.getElementById('dws-print')?.remove();document.documentElement.classList.remove('dws-printing')};
  q('.dws-print').onclick=()=>{prep();try{window.print()}catch{}};
  addEventListener('beforeprint',()=>{if(host.offsetParent&&!document.getElementById('dws-print'))prep()});
