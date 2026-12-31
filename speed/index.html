@@ -137,6 +137,13 @@ button.pri{background:var(--sign);border-color:var(--sign);color:#fff}
 @media(max-width:860px){.plist{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.hero,.cv,.grid2{grid-template-columns:minmax(0,1fr)}.row3,.row2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.gw{column-gap:28px;row-gap:46px;grid-template-columns:2.2em repeat(3,minmax(0,1fr))}.cell{min-height:72px;font-size:13px}.cell .val{font-size:15px;overflow-wrap:normal}.rh{font-size:14px}.panel{padding:14px}}
+.vg{display:grid;grid-template-columns:auto repeat(3,auto auto);align-items:center;justify-content:start;gap:3px 0;font:700 13px/1.15 "Barlow Semi Condensed","Noto Sans TC",sans-serif;color:#1b2830}
+.vg .rl{padding-right:6px;font-size:13px}.vg .ar{font-size:12px;color:#00704a;text-align:center;padding:0 3px;white-space:nowrap}
+.vg .c{width:64px;min-height:40px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:5px 4px;border:1.5px solid #b9c7c2;border-radius:6px;text-align:center;background:#fff}
+.vg .c.k{background:#1f5fd0;border-color:#1f5fd0;color:#fff}.vg .c.u{border:2px dashed #00704a;background:#fbe9dd}.vg .c.u i{display:block;font-style:normal;color:#d9480f;font-size:15px}
+.vg .c b{display:block;font-size:14px}.vg .va{grid-column:1;font-size:12px;color:#00704a;text-align:right;padding-right:6px}
+.cvq{display:flex;gap:6mm;align-items:center;flex-wrap:wrap}.dws-cell .vg{zoom:1}
+#dws-print .vg{font-size:9.5pt}#dws-print .vg .c{width:17mm;min-height:10mm;box-sizing:border-box;padding:1mm;display:flex;flex-direction:column;justify-content:center}#dws-print .vg .ar,#dws-print .vg .va{font-size:9pt}
 </style>
 </head>
 <body>
@@ -530,13 +537,28 @@ DMWorksheet({mount:document.getElementById('ws-mount'),key:'speed',accent:'#0070
   v:{label:'求速度',gen(){const q=one();return{html:fig(road(q.ic,`${q.d} ${q.du}`,`${q.t} ${q.tu}`),`${q.who} ${q.t} ${q.tu}走了 ${q.d} ${q.du}。<br>${SP[q.tu]}是多少${q.du}？`)}}},
   d:{label:'求距離',gen(){const q=one();return{html:fig(road(q.ic,`？ ${q.du}`,`${q.t} ${q.tu}`),`${q.who}的${SP[q.tu]}是 ${q.v} ${q.du}，走了 ${q.t} ${q.tu}。<br>一共走了多少${q.du}？`)}}},
   t:{label:'求時間',gen(){const q=one();return{html:fig(road(q.ic,`${q.d} ${q.du}`,`？ ${q.tu}`),`${q.who}的${SP[q.tu]}是 ${q.v} ${q.du}，要走 ${q.d} ${q.du}。<br>需要多少${q.tu}？`)}}},
-  conv:{label:'單位換算',gen(){const B='<span class="dws-bl">　　</span>';const k=ri(0,4);let t,h;const Z='1<span class="dws-z">000</span>',S=(n,a)=>`<b style="color:#00704a">第${n}步</b> ${a}`;
-   if(k===0){const x=pk([6,12,18,24,30,36,48,60,72,90,120]);t=`時速 ${x} 公里<br>＝ 時速 ${B} 公尺<br>＝ 分速 ${B} 公尺`;h=[S('一','公里 → 公尺：× '+Z),S('二','時速 → 分速：÷ 60')]}
-   else if(k===1){const x=pk([60,120,180,240,300,360,600,900]);t=`分速 ${x} 公尺<br>＝ 秒速 ${B} 公尺`;h=['分速 → 秒速：÷ 60']}
-   else if(k===2){const x=pk([2,3,4,5,6,8,10,15]);t=`秒速 ${x} 公尺<br>＝ 分速 ${B} 公尺`;h=['秒速 → 分速：× 60']}
-   else if(k===3){const x=pk([50,100,150,200,250,500,1000]);t=`分速 ${x} 公尺<br>＝ 時速 ${B} 公尺<br>＝ 時速 ${B} 公里`;h=[S('一','分速 → 時速：× 60'),S('二','公尺 → 公里：÷ '+Z)]}
-   else{const x=pk([3600,7200,10800,14400,18000,36000]);t=`時速 ${x} 公尺<br>＝ 分速 ${B} 公尺<br>＝ 秒速 ${B} 公尺`;h=[S('一','時速 → 分速：÷ 60'),S('二','分速 → 秒速：÷ 60')]}
-   return{html:`<div style="font-size:1.15em;line-height:2.2">${t}</div><div style="font-size:.88em;color:#444;line-height:1.7">提示：${h.join('<br>　　　')}</div>`,lines:['算式']}}}
+  conv:{label:'單位換算',gen(){const k=ri(0,4);const Z='1<span class="dws-z">000</span>',S=(n,a)=>`<b style="color:#00704a">第${n}步</b> ${a}`;
+   const C=['公里','公尺','公分'],CE=['km','m','cm'],R=['時速','分速','秒速'],RE=['hr','min','s'];
+   const BL=n=>`<span class="dws-bl">${n}　</span>`;let x,kn,us,h;
+   if(k===0){x=pk([6,12,18,24,30,36,48,60,72,90,120]);kn=[0,0];us=[[0,1],[1,1]];h=[S('一','公里 → 公尺：× '+Z),S('二','時速 → 分速：÷ 60')]}
+   else if(k===1){x=pk([60,120,180,240,300,360,600,900]);kn=[1,1];us=[[2,1]];h=['分速 → 秒速：÷ 60']}
+   else if(k===2){x=pk([2,3,4,5,6,8,10,15]);kn=[2,1];us=[[1,1]];h=['秒速 → 分速：× 60']}
+   else if(k===3){x=pk([50,100,150,200,250,500,1000]);kn=[1,1];us=[[0,1],[0,0]];h=[S('一','分速 → 時速：× 60'),S('二','公尺 → 公里：÷ '+Z)]}
+   else{x=pk([3600,7200,10800,14400,18000,36000]);kn=[0,1];us=[[1,1],[2,1]];h=[S('一','時速 → 分速：÷ 60'),S('二','分速 → 秒速：÷ 60')]}
+   const N='①②';const lab=(r,c)=>`${CE[c]}/${RE[r]}`;
+   let g='<div class="vg"><span></span>';for(let c=0;c<3;c++){g+=`<span></span><span class="ar" style="${c?'':'visibility:hidden'}">${c===1?'× 1000 →':'× 100 →'}</span>`.replace(/^<span><\/span>/,'')}
+   g='<div class="vg"><span></span><span></span>'+['','× 1000 →','× 100 →'].map((a,c)=>(c?`<span class="ar">${a}</span>`:'')+'<span></span>').join('').replace(/<span><\/span>$/,'')+'<span></span>';
+   g='<div class="vg">';
+   for(let r=0;r<3;r++){
+    if(r)g+=`<span class="va">÷60 ↓</span>`+'<span></span>'.repeat(6);
+    g+=`<span class="rl">${R[r]}</span>`;
+    for(let c=0;c<3;c++){const u=us.findIndex(([a,b])=>a===r&&b===c);const isk=kn[0]===r&&kn[1]===c;
+     g+=`<span class="c${isk?' k':u>=0?' u':''}">${lab(r,c)}${isk?`<b>${x}</b>`:u>=0?`<i>${N[u]}</i>`:''}</span>`;
+     if(c<2)g+=`<span class="ar">${r===0?(c?'× 100 →':'× 1000 →'):''}</span>`}
+   }
+   g+='</div>';
+   const t=`${R[kn[0]]} ${x} ${C[kn[1]]}`+us.map(([r,c],i)=>`<br>＝ ${R[r]} ${BL(N[i])} ${C[c]}`).join('');
+   return{wide:true,html:`<div class="cvq"><div><div style="font-size:1.15em;line-height:2.1">${t}</div><div style="font-size:.88em;color:#444;line-height:1.7;margin-top:4px">提示：${h.join('<br>　　　')}</div></div>${g}</div>`,lines:['算式']}}}
  }});
 })();
 </script>
