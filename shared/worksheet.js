@@ -16,7 +16,7 @@ const CSS=`
 .dws-hint{margin:4px 0 0;font-size:13px;color:#667}
 .dws-name{text-align:right;font-weight:700;font-size:17px;margin:8px 0 6px}
 .dws-name span{display:inline-block;width:190px;border-bottom:1.5px solid #333;margin-left:4px}
-.dws-memo{border:2px solid var(--dws-a);border-radius:10px;padding:6px 12px;margin:0 0 8px;font-weight:700;font-size:16px;line-height:1.7}
+.dws-memo{overflow-x:auto;border:2px solid var(--dws-a);border-radius:10px;padding:6px 12px;margin:0 0 8px;font-weight:700;font-size:16px;line-height:1.7}
 .dws-sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px dotted #999}
 .dws-cell{position:relative;border-bottom:1px dotted #999;border-right:1px dotted #999;padding:10px 12px 12px 46px;min-height:230px;display:flex;flex-direction:column;gap:6px;break-inside:avoid}
 .dws-cell:nth-child(2n){border-right:0}
